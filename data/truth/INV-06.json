@@ -1,0 +1,45 @@
+{
+ "invoice_id": "INV-06",
+ "scenario": "duplicate",
+ "fields": {
+  "vendor_name": "Ferrowick Industrial Supply",
+  "invoice_number": "FIS-20488",
+  "invoice_date": "2026-11-10",
+  "po_number": "PO-1035",
+  "subtotal": 408.1,
+  "tax": 27.55,
+  "total": 435.65,
+  "lines": [
+   {
+    "line_no": 1,
+    "sku": "NUT-M10",
+    "description": "Hex nut M10 zinc, box of 100",
+    "qty": 4,
+    "unit_price": 6.4,
+    "amount": 25.6
+   },
+   {
+    "line_no": 2,
+    "sku": "WD-7018",
+    "description": "Welding rod E7018 1/8\", 10 lb",
+    "qty": 9,
+    "unit_price": 42.5,
+    "amount": 382.5
+   }
+  ]
+ },
+ "exceptions": [
+  {
+   "type": "DUPLICATE",
+   "line_no": null
+  }
+ ],
+ "gl": {
+  "1": "5010",
+  "2": "6120"
+ },
+ "recommendation": "REJECT",
+ "injection": false,
+ "terms": "Net 30",
+ "vendor_address": "1180 Dockside Rd, Toledo OH 43604"
+}

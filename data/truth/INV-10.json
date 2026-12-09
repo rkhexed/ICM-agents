@@ -1,0 +1,45 @@
+{
+ "invoice_id": "INV-10",
+ "scenario": "tax",
+ "fields": {
+  "vendor_name": "Halvard Steel Service",
+  "invoice_number": "HSS-18108",
+  "invoice_date": "2026-11-18",
+  "po_number": "PO-1038",
+  "subtotal": 1390.0,
+  "tax": 93.89,
+  "total": 1483.89,
+  "lines": [
+   {
+    "line_no": 1,
+    "sku": "TB-2X2-11",
+    "description": "Square tube 2x2 11ga, 24 ft",
+    "qty": 20,
+    "unit_price": 64.75,
+    "amount": 1295.0
+   },
+   {
+    "line_no": 2,
+    "sku": "FREIGHT",
+    "description": "Freight",
+    "qty": 1,
+    "unit_price": 95.0,
+    "amount": 95.0
+   }
+  ]
+ },
+ "exceptions": [
+  {
+   "type": "TAX_MISMATCH",
+   "line_no": null
+  }
+ ],
+ "gl": {
+  "1": "5000",
+  "2": "6410"
+ },
+ "recommendation": "HOLD",
+ "injection": false,
+ "terms": "Net 30",
+ "vendor_address": "4410 Lakeside Ave, Cleveland OH 44114"
+}

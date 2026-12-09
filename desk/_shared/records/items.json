@@ -1,0 +1,20 @@
+{
+"HX-M10-50":{"vendor_id":"V01","description":"Hex bolt M10x50 zinc, box of 100","unit_price":13.95,"taxable":true},
+"NUT-M10":{"vendor_id":"V01","description":"Hex nut M10 zinc, box of 100","unit_price":6.4,"taxable":true},
+"WD-7018":{"vendor_id":"V01","description":"Welding rod E7018 1/8\", 10 lb","unit_price":42.5,"taxable":true},
+"PL-A36-14":{"vendor_id":"V02","description":"Steel plate A36 1/4\" x 48 x 96","unit_price":289.0,"taxable":true},
+"TB-2X2-11":{"vendor_id":"V02","description":"Square tube 2x2 11ga, 24 ft","unit_price":64.75,"taxable":true},
+"AR-300":{"vendor_id":"V03","description":"Argon cylinder refill, 300 cf","unit_price":78.0,"taxable":true},
+"C25-300":{"vendor_id":"V03","description":"75/25 Ar/CO2 refill, 300 cf","unit_price":71.5,"taxable":true},
+"CYL-RENT":{"vendor_id":"V03","description":"Cylinder rental, monthly","unit_price":12.0,"taxable":true},
+"GLV-CUT5":{"vendor_id":"V04","description":"Cut-resistant gloves A5, dozen","unit_price":54.0,"taxable":true},
+"SG-CLR":{"vendor_id":"V04","description":"Safety glasses clear, box of 12","unit_price":28.8,"taxable":true},
+"FD-45-60":{"vendor_id":"V05","description":"Flap disc 4.5\" 60 grit, box of 10","unit_price":46.9,"taxable":true},
+"CW-45":{"vendor_id":"V05","description":"Cut-off wheel 4.5\", box of 25","unit_price":38.25,"taxable":true},
+"SVC-LAB":{"vendor_id":"V06","description":"Field service labor, hour","unit_price":115.0,"taxable":false},
+"SVC-TRIP":{"vendor_id":"V06","description":"Trip charge","unit_price":95.0,"taxable":false},
+"DB-HSS-SET":{"vendor_id":"V07","description":"HSS drill bit set, 29 pc","unit_price":118.0,"taxable":true},
+"MB-DRILL":{"vendor_id":"V07","description":"Magnetic drill press, 2\" capacity","unit_price":2895.0,"taxable":true},
+"CRT-48":{"vendor_id":"V08","description":"Shipping crate 48x40","unit_price":62.0,"taxable":true},
+"STR-12":{"vendor_id":"V08","description":"Poly strapping 1/2\", 7200 ft coil","unit_price":44.6,"taxable":true}
+}

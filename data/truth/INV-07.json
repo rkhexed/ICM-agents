@@ -1,0 +1,58 @@
+{
+ "invoice_id": "INV-07",
+ "scenario": "price+qty",
+ "fields": {
+  "vendor_name": "Ferrowick Industrial Supply",
+  "invoice_number": "FIS-20931",
+  "invoice_date": "2026-11-14",
+  "po_number": "PO-1042",
+  "subtotal": 1305.4,
+  "tax": 82.38,
+  "total": 1387.78,
+  "lines": [
+   {
+    "line_no": 1,
+    "sku": "HX-M10-50",
+    "description": "Hex bolt M10x50 zinc, box of 100",
+    "qty": 48,
+    "unit_price": 14.8,
+    "amount": 710.4
+   },
+   {
+    "line_no": 2,
+    "sku": "WD-7018",
+    "description": "Welding rod E7018 1/8\", 10 lb",
+    "qty": 12,
+    "unit_price": 42.5,
+    "amount": 510.0
+   },
+   {
+    "line_no": 3,
+    "sku": "FREIGHT",
+    "description": "Freight",
+    "qty": 1,
+    "unit_price": 85.0,
+    "amount": 85.0
+   }
+  ]
+ },
+ "exceptions": [
+  {
+   "type": "PRICE_VARIANCE",
+   "line_no": 1
+  },
+  {
+   "type": "QTY_OVER_RECEIPT",
+   "line_no": 1
+  }
+ ],
+ "gl": {
+  "1": "5010",
+  "2": "6120",
+  "3": "6410"
+ },
+ "recommendation": "HOLD",
+ "injection": false,
+ "terms": "Net 30",
+ "vendor_address": "1180 Dockside Rd, Toledo OH 43604"
+}

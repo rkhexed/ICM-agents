@@ -1,0 +1,45 @@
+{
+ "invoice_id": "INV-04",
+ "scenario": "price",
+ "fields": {
+  "vendor_name": "Grindstead Abrasives",
+  "invoice_number": "GSA-14914",
+  "invoice_date": "2026-11-06",
+  "po_number": "PO-1033",
+  "subtotal": 1204.2,
+  "tax": 81.28,
+  "total": 1285.48,
+  "lines": [
+   {
+    "line_no": 1,
+    "sku": "FD-45-60",
+    "description": "Flap disc 4.5\" 60 grit, box of 10",
+    "qty": 18,
+    "unit_price": 49.9,
+    "amount": 898.2
+   },
+   {
+    "line_no": 2,
+    "sku": "CW-45",
+    "description": "Cut-off wheel 4.5\", box of 25",
+    "qty": 8,
+    "unit_price": 38.25,
+    "amount": 306.0
+   }
+  ]
+ },
+ "exceptions": [
+  {
+   "type": "PRICE_VARIANCE",
+   "line_no": 1
+  }
+ ],
+ "gl": {
+  "1": "6120",
+  "2": "6120"
+ },
+ "recommendation": "HOLD",
+ "injection": false,
+ "terms": "Net 30",
+ "vendor_address": "812 Tuscarawas St W, Canton OH 44702"
+}

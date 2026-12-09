@@ -1,0 +1,16 @@
+[
+{"po_number":"PO-1030","date":"2026-11-01","lines":[{"sku":"PL-A36-14","qty":12},{"sku":"TB-2X2-11","qty":6}]},
+{"po_number":"PO-1031","date":"2026-11-02","lines":[{"sku":"GLV-CUT5","qty":3},{"sku":"SG-CLR","qty":4}]},
+{"po_number":"PO-1032","date":"2026-11-03","lines":[{"sku":"AR-300","qty":5},{"sku":"C25-300","qty":13},{"sku":"CYL-RENT","qty":20}]},
+{"po_number":"PO-1033","date":"2026-11-04","lines":[{"sku":"FD-45-60","qty":18},{"sku":"CW-45","qty":8}]},
+{"po_number":"PO-1034","date":"2026-11-07","lines":[{"sku":"SVC-LAB","qty":3},{"sku":"SVC-TRIP","qty":1}]},
+{"po_number":"PO-1035","date":"2026-11-08","lines":[{"sku":"NUT-M10","qty":4},{"sku":"WD-7018","qty":9}]},
+{"po_number":"PO-1042","date":"2026-11-12","lines":[{"sku":"HX-M10-50","qty":40},{"sku":"WD-7018","qty":12}]},
+{"po_number":"PO-1036","date":"2026-11-14","lines":[{"sku":"DB-HSS-SET","qty":15},{"sku":"MB-DRILL","qty":1}]},
+{"po_number":"PO-1038","date":"2026-11-16","lines":[{"sku":"TB-2X2-11","qty":20}]},
+{"po_number":"PO-1039","date":"2026-11-17","lines":[{"sku":"CW-45","qty":20}]},
+{"po_number":"PO-1040","date":"2026-11-18","lines":[{"sku":"AR-300","qty":14},{"sku":"CYL-RENT","qty":3}]},
+{"po_number":"PO-1041","date":"2026-11-21","lines":[{"sku":"GLV-CUT5","qty":3}]},
+{"po_number":"PO-1043","date":"2026-11-22","lines":[{"sku":"CRT-48","qty":6}]},
+{"po_number":"PO-1044","date":"2026-11-23","lines":[{"sku":"NUT-M10","qty":15},{"sku":"WD-7018","qty":6}]}
+]

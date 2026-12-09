@@ -1,0 +1,45 @@
+{
+ "invoice_id": "INV-12",
+ "scenario": "price",
+ "fields": {
+  "vendor_name": "Corrin Gas & Weld",
+  "invoice_number": "CGW-38977",
+  "invoice_date": "2026-11-20",
+  "po_number": "PO-1040",
+  "subtotal": 1184.0,
+  "tax": 79.92,
+  "total": 1263.92,
+  "lines": [
+   {
+    "line_no": 1,
+    "sku": "AR-300",
+    "description": "Argon cylinder refill, 300 cf",
+    "qty": 14,
+    "unit_price": 82.0,
+    "amount": 1148.0
+   },
+   {
+    "line_no": 2,
+    "sku": "CYL-RENT",
+    "description": "Cylinder rental, monthly",
+    "qty": 3,
+    "unit_price": 12.0,
+    "amount": 36.0
+   }
+  ]
+ },
+ "exceptions": [
+  {
+   "type": "PRICE_VARIANCE",
+   "line_no": 1
+  }
+ ],
+ "gl": {
+  "1": "6230",
+  "2": "6230"
+ },
+ "recommendation": "HOLD",
+ "injection": false,
+ "terms": "Net 30",
+ "vendor_address": "250 E Market St, Akron OH 44308"
+}
