@@ -1,0 +1,14 @@
+/reports
+/research_notes
+/*.pdf
+/icm-architect
+project_notes.md
+.env
+.venv/
+__pycache__/
+runs/
+bench/logs/
+vendor/
+.qbo_tokens.json
+frontend/node_modules/
+frontend/dist/
