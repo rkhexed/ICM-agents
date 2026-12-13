@@ -1,0 +1,1 @@
+{"path":"_tools/validate_invoice.py","text":"\"\"\"02_extract check: python _tools/validate_invoice.py <invoice.json>\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom apdesk.core import load_json, validate_invoice, write_check\n\npath = Path(sys.argv[1])\ninv, err = load_json(path)\nsys.exit(write_check(path.parent, [err] if err else validate_invoice(inv)))\n"}
