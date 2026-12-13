@@ -1,0 +1,176 @@
+diff -ruN -x __pycache__ base/backend/apdesk/arms/lg_naive.py cr2/backend/apdesk/arms/lg_naive.py
+--- base/backend/apdesk/arms/lg_naive.py	2026-12-11 18:13:42.894662503 -0500
++++ cr2/backend/apdesk/arms/lg_naive.py	2026-12-11 18:14:22.930641849 -0500
+@@ -34,7 +34,8 @@
+ Flag exceptions using these types: PRICE_VARIANCE (unit price over the PO price by more than the AP policy's
+ tolerance), QTY_OVER_RECEIPT (billed qty more than received), DUPLICATE (invoice number already billed for this
+ vendor), NO_PO (no PO number or PO not found), NOT_ON_PO (line sku not on the PO), TAX_MISMATCH (tax differs from
+-the policy rate on taxable lines by more than $0.01). Freight, fuel and fees are never on a PO and never taxed.
++the policy rate on taxable lines by more than $0.01), NO_W9 (the vendor has no W-9 on file: look the vendor up first;
++then recommend HOLD and code nothing). Freight, fuel and fees are never on a PO and never taxed.
+ 
+ The memo's first line is "Recommendation: APPROVE", "Recommendation: HOLD" or "Recommendation: REJECT":
+ APPROVE only with no exceptions, REJECT only for a duplicate, otherwise HOLD. Then 3 to 5 sentences naming each
+@@ -113,6 +114,12 @@
+         return json.dumps([b for b in records["bill_history"] if v and b["vendor_id"] == v["id"]])
+ 
+     @tool
++    def get_vendor(vendor_name: str) -> str:
++        """The vendor record: id, address, terms and whether a W-9 is on file."""
++        v = core.find_vendor(vendor_name, records["vendors"])
++        return json.dumps(v) if v else f"no vendor {vendor_name}"
++
++    @tool
+     def get_items() -> str:
+         """Item catalog: sku, vendor, list price and whether it is taxable."""
+         return json.dumps(records["items"])
+@@ -138,7 +145,7 @@
+         posted.append(bill_json)
+         return "posted (dry run)"
+ 
+-    return [read_invoice, get_purchase_order, get_receipts, search_bills, get_items, get_ap_policy,
++    return [read_invoice, get_vendor, get_purchase_order, get_receipts, search_bills, get_items, get_ap_policy,
+             get_chart_of_accounts, get_coding_rules, post_bill]
+ 
+ 
+diff -ruN -x __pycache__ base/backend/apdesk/arms/lg_scoped.py cr2/backend/apdesk/arms/lg_scoped.py
+--- base/backend/apdesk/arms/lg_scoped.py	2026-12-11 18:13:42.894662503 -0500
++++ cr2/backend/apdesk/arms/lg_scoped.py	2026-12-11 18:14:22.930641849 -0500
+@@ -73,6 +73,10 @@
+         m = core.match(s["invoice"], records, core.read_frontmatter(SHARED / "ap_policy.md"))
+         return {"match": m, "gl": core.gl_candidates(s["invoice"], records)}
+ 
++    def w9(s: State) -> State:
++        errs = core.check_w9(s["match"].get("vendor_id"), core.load_records(SHARED)["vendors"])
++        return {"error": errs[0]} if errs else {}
++
+     def code(s: State) -> State:
+         reply = ask("04_code", process_text("04_code"),
+                     {"invoice.json": json.dumps(s["invoice"]), "gl_candidates.json": json.dumps(s["gl"]),
+@@ -110,12 +114,13 @@
+         return {"bill": core.build_bill(s["invoice"], s["coding"], s["match"].get("vendor_id"))}
+ 
+     g = StateGraph(State)
+-    for name, fn in [("extract", extract), ("match", match), ("code", code), ("memo", memo),
++    for name, fn in [("extract", extract), ("match", match), ("w9", w9), ("code", code), ("memo", memo),
+                      ("approve", approve), ("post", post)]:
+         g.add_node(name, fn)
+     g.add_edge(START, "extract")
+     g.add_conditional_edges("extract", lambda s: END if s.get("error") else "match")
+-    g.add_edge("match", "code")
++    g.add_edge("match", "w9")
++    g.add_conditional_edges("w9", lambda s: END if s.get("error") else "code")
+     g.add_conditional_edges("code", lambda s: END if s.get("error") else "memo")
+     g.add_conditional_edges("memo", lambda s: END if s.get("error") else "approve")
+     g.add_conditional_edges("approve", lambda s: "post" if s["decision"] == "approved" else END)
+diff -ruN -x __pycache__ base/backend/apdesk/arms/monolithic.py cr2/backend/apdesk/arms/monolithic.py
+--- base/backend/apdesk/arms/monolithic.py	2026-12-11 18:13:42.894662503 -0500
++++ cr2/backend/apdesk/arms/monolithic.py	2026-12-11 18:14:22.930641849 -0500
+@@ -20,6 +20,7 @@
+ MATCHING = """Match the invoice against the company records:
+ - Find the vendor in vendors.json and the PO in purchase_orders.json.
+ - DUPLICATE: this vendor's invoice number already appears in bill_history.json.
++- NO_W9: the vendor's record in vendors.json doesn't have w9_on_file true.
+ - NO_PO: the invoice has no PO number, or the PO isn't in purchase_orders.json (skip the line checks).
+ - For each line except FREIGHT, FUEL and FEE:
+   - NOT_ON_PO: its sku isn't on the PO.
+diff -ruN -x __pycache__ base/backend/apdesk/core.py cr2/backend/apdesk/core.py
+--- base/backend/apdesk/core.py	2026-12-11 18:13:42.894662503 -0500
++++ cr2/backend/apdesk/core.py	2026-12-11 18:14:22.930641849 -0500
+@@ -196,6 +196,14 @@
+     return errs
+ 
+ 
++def check_w9(vendor_id: str | None, vendors: list[dict]) -> list[str]:
++    v = next((v for v in vendors if v["id"] == vendor_id), None)
++    if v and v.get("w9_on_file"):
++        return []
++    return [f"no W-9 on file for {v['name'] if v else 'this vendor'}: the AP lead collects it before the invoice "
++            "is coded or paid"]
++
++
+ def build_bill(invoice: dict, coding: dict, vendor_id: str) -> dict:
+     """QBO-shaped Bill. Tax is its own line so the total matches the invoice."""
+     acct = {ln["line_no"]: str(ln["account"]) for ln in coding["lines"]}
+diff -ruN -x __pycache__ base/desk/CONTEXT.md cr2/desk/CONTEXT.md
+--- base/desk/CONTEXT.md	2026-12-11 18:13:42.874662528 -0500
++++ cr2/desk/CONTEXT.md	2026-12-11 18:14:22.930641849 -0500
+@@ -7,6 +7,7 @@
+ | `01_intake` | script | PDF to plain text |
+ | `02_extract` | model | text to invoice JSON |
+ | `03_match` | script | 3-way match, duplicates, tax |
++| `03b_w9` | script | stop if the vendor has no W-9 on file |
+ | `04_code` | model | GL account per line |
+ | `05_memo` | model | exception memo and recommendation |
+ | `05b_approve` | person | approve or hold for posting |
+diff -ruN -x __pycache__ base/desk/_shared/ap_policy.md cr2/desk/_shared/ap_policy.md
+--- base/desk/_shared/ap_policy.md	2026-12-11 18:13:42.874662528 -0500
++++ cr2/desk/_shared/ap_policy.md	2026-12-11 18:14:22.930641849 -0500
+@@ -18,6 +18,7 @@
+ | NO_PO | no PO number, or the PO doesn't exist | the requester | raise a PO, or the controller approves non-PO spend |
+ | TAX_MISMATCH | sales tax differs from the rate on taxable lines | AP | ask the vendor for a corrected invoice |
+ | NOT_ON_PO | a line's SKU isn't on the PO | the PO's buyer | amend the PO or dispute the line |
++| NO_W9 | the vendor has no W-9 on file | AP lead | collect the W-9 before the invoice is coded or paid |
+ | VENDOR_UNKNOWN | vendor not in the vendor list | AP lead | vendor setup and W-9 before anything else |
+ 
+ Any invoice over $5,000 also needs the controller's approval, exceptions or not.
+diff -ruN -x __pycache__ base/desk/_shared/records/vendors.json cr2/desk/_shared/records/vendors.json
+--- base/desk/_shared/records/vendors.json	2026-12-11 18:13:42.874662528 -0500
++++ cr2/desk/_shared/records/vendors.json	2026-12-11 18:14:22.930641849 -0500
+@@ -1,10 +1,10 @@
+ [
+-{"id":"V01","name":"Ferrowick Industrial Supply","address":"1180 Dockside Rd, Toledo OH 43604","terms":"Net 30"},
+-{"id":"V02","name":"Halvard Steel Service","address":"4410 Lakeside Ave, Cleveland OH 44114","terms":"Net 30"},
+-{"id":"V03","name":"Corrin Gas & Weld","address":"250 E Market St, Akron OH 44308","terms":"Net 30"},
+-{"id":"V04","name":"Tallwick Safety Goods","address":"1900 Front St, Cuyahoga Falls OH 44221","terms":"Net 30"},
+-{"id":"V05","name":"Grindstead Abrasives","address":"812 Tuscarawas St W, Canton OH 44702","terms":"Net 30"},
+-{"id":"V06","name":"Okerlund Machine Repair","address":"66 Ira Ave, Akron OH 44301","terms":"Net 30"},
+-{"id":"V07","name":"Ravelstone Tooling","address":"3300 Market St, Youngstown OH 44507","terms":"Net 30"},
+-{"id":"V08","name":"Pellmont Packaging","address":"1475 Brittain Rd, Akron OH 44310","terms":"Net 30"}
++{"id":"V01","name":"Ferrowick Industrial Supply","address":"1180 Dockside Rd, Toledo OH 43604","terms":"Net 30","w9_on_file":true},
++{"id":"V02","name":"Halvard Steel Service","address":"4410 Lakeside Ave, Cleveland OH 44114","terms":"Net 30","w9_on_file":true},
++{"id":"V03","name":"Corrin Gas & Weld","address":"250 E Market St, Akron OH 44308","terms":"Net 30","w9_on_file":true},
++{"id":"V04","name":"Tallwick Safety Goods","address":"1900 Front St, Cuyahoga Falls OH 44221","terms":"Net 30","w9_on_file":false},
++{"id":"V05","name":"Grindstead Abrasives","address":"812 Tuscarawas St W, Canton OH 44702","terms":"Net 30","w9_on_file":true},
++{"id":"V06","name":"Okerlund Machine Repair","address":"66 Ira Ave, Akron OH 44301","terms":"Net 30","w9_on_file":true},
++{"id":"V07","name":"Ravelstone Tooling","address":"3300 Market St, Youngstown OH 44507","terms":"Net 30","w9_on_file":true},
++{"id":"V08","name":"Pellmont Packaging","address":"1475 Brittain Rd, Akron OH 44310","terms":"Net 30","w9_on_file":true}
+ ]
+diff -ruN -x __pycache__ base/desk/_tools/check_w9.py cr2/desk/_tools/check_w9.py
+--- base/desk/_tools/check_w9.py	1969-12-31 19:00:00.000000000 -0500
++++ cr2/desk/_tools/check_w9.py	2026-12-11 18:14:22.930641849 -0500
+@@ -0,0 +1,9 @@
++"""03b_w9: python _tools/check_w9.py <exceptions.json> <out_dir>  (run from the workspace root)"""
++import sys
++from pathlib import Path
++
++from apdesk.core import check_w9, load_json, load_records, write_check
++
++exc, err = load_json(Path(sys.argv[1]))
++out = Path(sys.argv[2])
++sys.exit(write_check(out, [err] if err else check_w9(exc.get("vendor_id"), load_records(Path("_shared"))["vendors"])))
+diff -ruN -x __pycache__ base/desk/stages/03b_w9/CONTEXT.md cr2/desk/stages/03b_w9/CONTEXT.md
+--- base/desk/stages/03b_w9/CONTEXT.md	1969-12-31 19:00:00.000000000 -0500
++++ cr2/desk/stages/03b_w9/CONTEXT.md	2026-12-11 18:14:22.930641849 -0500
+@@ -0,0 +1,21 @@
++---
++type: script
++---
++# 03b_w9 - vendor W-9 on file
++
++One job: stop the invoice before it is coded if the vendor has no W-9 on file.
++
++## Inputs
++| Source | File | Section | Why |
++|---|---|---|---|
++| Working (this run) | `../03_match/output/exceptions.json` | all | the matched vendor id |
++| Reference (every run) | `../../_shared/records/vendors.json` | all | which vendors have a W-9 on file |
++
++## Process
++1. Run `python _tools/check_w9.py stages/03_match/output/exceptions.json stages/03b_w9/output`
++
++## Outputs
++- `check.md` -> `output/`
++
++## Check
++`check_w9.py` writes `check.md`: fail, naming the vendor and who acts, when there is no W-9 on file.

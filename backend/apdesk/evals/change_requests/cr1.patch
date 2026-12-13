@@ -1,0 +1,35 @@
+diff -ruN -x __pycache__ base/desk/_shared/ap_policy.md cr1/desk/_shared/ap_policy.md
+--- base/desk/_shared/ap_policy.md	2026-12-11 18:13:42.874662528 -0500
++++ cr1/desk/_shared/ap_policy.md	2026-12-11 18:13:47.090661169 -0500
+@@ -1,5 +1,5 @@
+ ---
+-price_tolerance_pct: 2        # invoice unit price may exceed the PO price by at most this much
++price_tolerance_pct: 1        # invoice unit price may exceed the PO price by at most this much
+ sales_tax_rate_pct: 6.75      # Summit County, OH; goods only, never freight or services
+ freight_max_without_po: 150
+ controller_approval_over: 5000
+diff -ruN -x __pycache__ base/desk/_shared/chart_of_accounts.md cr1/desk/_shared/chart_of_accounts.md
+--- base/desk/_shared/chart_of_accounts.md	2026-12-11 18:13:42.874662528 -0500
++++ cr1/desk/_shared/chart_of_accounts.md	2026-12-11 18:13:47.090661169 -0500
+@@ -9,7 +9,8 @@
+ | 6130 | Packaging Supplies | crates, strapping, pallets |
+ | 6150 | Safety Supplies | gloves, glasses, PPE |
+ | 6230 | Industrial Gases | gas refills and cylinder rental |
+-| 6410 | Freight In | freight, delivery, fuel surcharges on purchases |
++| 6410 | Freight In | freight and delivery on purchases |
++| 6420 | Fuel Surcharges | fuel surcharges vendors add to purchases |
+ | 6510 | Utilities | electric, gas, water |
+ | 6610 | Office Supplies | paper, toner, office items |
+ | 6720 | Repairs & Maintenance | service labor and trip charges on equipment |
+diff -ruN -x __pycache__ base/desk/_shared/coding_rules.md cr1/desk/_shared/coding_rules.md
+--- base/desk/_shared/coding_rules.md	2026-12-11 18:13:42.874662528 -0500
++++ cr1/desk/_shared/coding_rules.md	2026-12-11 18:13:47.090661169 -0500
+@@ -2,7 +2,7 @@
+ 
+ These override vendor history. History is often wrong; the rules are not.
+ 
+-1. Freight, delivery and fuel surcharge lines (sku `FREIGHT` or `FUEL`) are always 6410.
++1. Freight and delivery lines (sku `FREIGHT`) are always 6410. Fuel surcharge lines (sku `FUEL`) are always 6420.
+ 2. A single item with a unit price over $2,500 is equipment: 1500, never an expense account.
+ 3. Service labor and trip charges are 6720.
+ 4. Otherwise take the top candidate when its basis is `same_sku`.
