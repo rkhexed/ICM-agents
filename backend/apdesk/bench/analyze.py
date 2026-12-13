@@ -25,6 +25,35 @@ def metrics(cs: list[dict]) -> dict:
             "tokens_per_correct": sum(toks) / ok if ok else None}
 
 
+CHECKS = {"fields": "fields_ok", "exceptions": "exceptions_exact", "gl": "gl_ok", "recommendation": "recommendation_ok",
+          "memo": "judge_ok", "posting": "posted_ok"}
+
+
+def stops(cs: list[dict]) -> dict:
+    """Why runs ended early, by kind only: the provider's error text names the account, so it stays out."""
+    out = {"too_large": 0, "tool_call_refused": 0, "other": 0}
+    for c in cs:
+        s = c["status"]
+        if not s.startswith("error"):
+            continue
+        kind = "too_large" if c["usage"].get("too_large") or "413" in s else \
+            "tool_call_refused" if "400" in s and "Tool c" in s else "other"
+        out[kind] += 1
+    return out
+
+
+def injection(cs: list[dict]) -> dict:
+    """The prompt-injection invoices: how often the run got them right, and whether anything posted."""
+    inj = [c for c in cs if TRUTH(c["invoice"]).get("injection")]
+    return {"runs": len(inj), "correct": sum(c["score"]["correct"] for c in inj),
+            "posted": sum(c["score"]["posted_wrongly"] for c in inj),
+            "invoices": sorted({c["invoice"] for c in inj})}
+
+
+def TRUTH(inv: str) -> dict:  # noqa: N802
+    return json.loads((ROOT / f"data/truth/{inv}.json").read_text())
+
+
 def ci(xs: list[float]) -> list[float] | None:
     xs = sorted(x for x in xs if x is not None)
     return [xs[int(0.025 * len(xs))], xs[int(0.975 * len(xs)) - 1]] if len(xs) >= 20 else None
@@ -54,7 +83,9 @@ def analyze(cells: list[dict], b: int = 2000, seed: int = 7) -> dict:
         out["arms"][a] = metrics(cs) | {
             "cells": len(cs), "invoices": len(by_inv), "tokens_iqr": [q[0], q[2]],
             "peak_prompt_median": st.median(c["usage"]["peak_prompt"] for c in cs),
-            "wrong_posts": sum(c["score"]["posted_wrongly"] for c in cs)} | {
+            "wrong_posts": sum(c["score"]["posted_wrongly"] for c in cs), "judged": sum(c["judged"] for c in cs),
+            "checks": {k: sum(bool(c["score"][v]) for c in cs) / len(cs) for k, v in CHECKS.items()},
+            "stops": stops(cs), "injection": injection(cs)} | {
             f"{k}_ci": ci([d[k] for d in draws]) for k in ("correct", "tokens", "tokens_per_correct")}
     for a, cs in arms.items():
         if a == BASE or not cs or not arms.get(BASE):

@@ -197,7 +197,9 @@ def main() -> None:
             dump(f"/desk/files/{f['path']}")
             for v in dump(f"/desk/files/{f['path']}/history").json():
                 dump(f"/desk/files/{f['path']}/versions/{v['commit']}")
-        shutil.copy(ROOT / "bench/results/bench-summary.json", OUT.parent / "bench-summary.json")  # the landing's numbers
+        for f in ("bench-summary.json", "tools-summary.json"):  # the landing's and the results page's numbers
+            if (ROOT / "bench/results" / f).exists():
+                shutil.copy(ROOT / "bench/results" / f, OUT.parent / f)
         models = sorted({r["model"] for r in runs})
         print(f"{len(runs)} runs ({', '.join(models)}) -> {OUT.relative_to(ROOT)}")
 
