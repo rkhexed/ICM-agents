@@ -43,7 +43,9 @@ export function Landing({ onInjection, onDesk }: { onInjection: (() => void) | n
           hidden in an invoice has nothing to act with. Turn on "Engineer view" in the desk to see what each step read.</p>
         <nav className="links" aria-label="More">
           <a href="#/compare">Compare the four designs on one invoice</a>
-          <a href={`${REPO}#readme`}>Results so far</a>
+          <a href="#/results">Results so far</a>
+          <a href="#/tools">QuickBooks: MCP, CLI or a script</a>
+          <a href="#/method">How it was measured</a>
           <a href={`${REPO}/blob/main/docs/discovery.md`}>Discovery notes</a>
           <a href={`${REPO}/blob/main/docs/scope.md`}>Scope and success criteria</a>
           <a href={REPO}>Code on GitHub</a>

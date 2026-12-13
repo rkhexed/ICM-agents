@@ -178,10 +178,12 @@ def create_app(runs_root: Path = ROOT / "runs/live", make_client=default_client,
                               "received": got.get(ln["sku"], 0)})
         policy = (rd / "_shared/ap_policy.md").read_text() if (rd / "_shared/ap_policy.md").exists() else ""
         over = re.search(r"^controller_approval_over:\s*([\d.]+)", policy, re.M)
+        tol = re.search(r"^price_tolerance_pct:\s*([\d.]+)", policy, re.M)
         routing = {m[1]: {"who": m[2].strip(), "what": m[3].strip()}
                    for m in re.finditer(r"^\| ([A-Z_]+) \| [^|]+ \| ([^|]+) \| ([^|]+) \|$", policy, re.M)}
         return {"po": {"buyer": po.get("buyer"), "date": po.get("date")} if po else None, "lines": lines,
-                "routing": routing, "controller_over": float(over[1]) if over else None}
+                "routing": routing, "controller_over": float(over[1]) if over else None,
+                "price_tolerance_pct": float(tol[1]) if tol else None}
 
     def summary(rd: Path) -> dict:
         trace = read_json(rd / "trace.json") or {}

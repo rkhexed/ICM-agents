@@ -56,6 +56,7 @@ def test_exception_invoice_waits_for_a_person(env):
     m, l1 = r["match"], r["match"]["lines"][0]
     assert (l1["po_unit_price"], l1["received"]) == (13.95, 40) and m["po"]["buyer"]
     assert m["routing"]["PRICE_VARIANCE"]["who"] == "the PO's buyer" and m["controller_over"] == 5000
+    assert m["price_tolerance_pct"] == 2
     assert r["due_date"] == "2026-12-14"
 
 

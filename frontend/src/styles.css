@@ -169,6 +169,15 @@ div.st { cursor: default; } div.st:hover { background: none; }
 .sum .last { flex-basis: 100%; margin: 0; font-size: 14px; }
 .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--sel); color: var(--ot); }
 .sum .probs { border: 0; border-top: 1px solid var(--rl); border-radius: 0; }
+.mtab { border-top: 1px solid var(--rl); padding: 10px 9px 12px; overflow-x: auto; }
+.mtab table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mtab p { margin: 0 0 6px; font-size: 12.5px; color: var(--mu); }
+.mtab th { padding: 4px 5px; border-bottom: 1px solid var(--rl); text-align: left; font-size: 12px; font-weight: 600; color: var(--mu); white-space: nowrap; }
+.mtab td { padding: 5px 5px; border-bottom: 1px solid var(--rl); white-space: nowrap; }
+.mtab tr:last-child td { border-bottom: 0; }
+.mtab .num { text-align: right; }
+.mtab .off { color: var(--rd); font-weight: 700; }
+.mtab tr.hi td { background: var(--sel); }
 .probs li { transition: background .12s; }
 .probs li.hi { background: var(--sel); }
 .probs .who { display: block; margin-top: 4px; font-size: 13.5px; }
@@ -242,8 +251,6 @@ details summary { cursor: pointer; color: var(--mu); font-size: 13px; margin-bot
 .pen ellipse { fill: none; stroke: #c2261b; stroke-width: 2; }
 .pen.hi ellipse { stroke-width: 3.5; }
 .pen.hi { background: rgba(194, 38, 27, .12); border-radius: 40%; }
-.paper .mx { display: block; margin-top: 2px; font-size: 12.5px; color: #555b61; }
-.paper .mx .off { color: #c2261b; font-weight: 600; }
 
 /* desk folder */
 .dock { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--sf); border: 1px solid var(--rl); border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
@@ -446,6 +453,50 @@ details summary { cursor: pointer; color: var(--mu); font-size: 13px; margin-bot
 .cmpf { margin: 0; }
 @media (max-width: 1280px) { .arms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .arm:nth-child(3) { border-left: 0; } .arm:nth-child(n+3) { border-top: 1px solid var(--rl); } }
 @media (max-width: 860px) { .cmp { padding: 16px 12px; border-radius: 12px; } .arms { grid-template-columns: 1fr; } .arm + .arm { border-left: 0; border-top: 1px solid var(--rl); } .arm .about { min-height: 0; } }
+
+/* results, tools and method: reading pages inside the app frame */
+.doc { gap: 12px; }
+.doc > * { flex-shrink: 0; }  /* a column flexbox would squash the scrolling table wrappers to their header */
+.doc > .cmph { padding-bottom: 6px; }
+.doc h3 { margin: 18px 0 0; font-size: 16px; font-weight: 700; }
+.doc .body, .find p { margin: 0; font-size: 14.5px; line-height: 1.6; max-width: 76ch; text-wrap: pretty; }
+.doc > .cap { margin: 0; max-width: 76ch; }
+.find { max-width: 860px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 10px; background: var(--soft); }
+.lim { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.gal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; max-width: 980px; }
+.gal li { font-size: 14px; line-height: 1.5; color: var(--mu); }
+.gal a { display: block; color: var(--ot); text-decoration: underline; text-underline-offset: 3px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+.rtab { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.rtab th, .rtab td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--rl); text-align: left; vertical-align: top; white-space: nowrap; }
+.rtab thead th { font-size: 12px; font-weight: 600; color: var(--mu); vertical-align: bottom; white-space: normal; min-width: 5em; }
+.rtab tbody th { font-weight: 600; }
+.rtab .num { text-align: right; padding-left: 12px; }
+.rtab .mu { color: var(--mu); }
+.rtab .bad { color: var(--rd); font-weight: 700; }
+.rtab .wrap, .rtab.gov td { white-space: normal; min-width: 14em; max-width: 30em; }
+.rtab .cap.blk { display: block; font-weight: 400; white-space: normal; max-width: 16em; }
+.sc, .defs { margin: 4px 0 0; max-width: 760px; }
+.sc figcaption, .defs figcaption { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; font-size: 14px; }
+.sc svg { display: block; width: 100%; height: auto; }
+.sc .grid { stroke: var(--rl); stroke-width: 1; }
+.sc .tick { fill: var(--mu); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sc .wh { stroke: var(--mu); stroke-width: 2; stroke-linecap: round; }
+.sc .dot { fill: var(--ik); stroke: var(--sf); stroke-width: 2; }
+.sc .me .dot { fill: var(--or); }
+.sc .lab { fill: var(--ik); font-size: 13px; font-weight: 600; }
+.dbars { --dn: 150px; --dv: 64px; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 26px; }
+.drow { display: grid; grid-template-columns: var(--dn) minmax(0, 1fr) var(--dv); align-items: center; font-size: 13.5px; }
+.dn { display: flex; flex-direction: column; font-weight: 600; padding-right: 10px; }
+.dtrack { display: flex; gap: 2px; height: 14px; }
+.dtrack i { display: block; min-width: 2px; border-radius: 2px; background: var(--l2); }
+.dtrack i.over { background: repeating-linear-gradient(135deg, var(--rd) 0 3px, transparent 3px 6px); }
+.dv { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.dv.bad { color: var(--rd); }
+.dlim { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--ik); pointer-events: none; }
+.dlim span { position: absolute; bottom: 0; left: 6px; font-size: 12px; color: var(--mu); white-space: nowrap; }
+@media (max-width: 860px) { .gal { grid-template-columns: 1fr; } .dbars { --dn: 104px; --dv: 52px; } .doc .body, .find p { font-size: 14px; }
+  .rtab thead th { white-space: nowrap; } .rtab .cap.blk { min-width: 10em; } .sc .tscroll svg { min-width: 540px; } }
 
 /* tour: the page dims and holds still; only the highlighted control answers */
 .tourl i { position: fixed; display: block; z-index: 40; }

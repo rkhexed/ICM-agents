@@ -3,6 +3,7 @@ import { api, ready, type DeskFile, type RunDetail, type RunSummary, type Status
 import { DocPane, title } from "./DocPane";
 import { Landing, Mark } from "./Landing";
 import { Compare } from "./Compare";
+import { Method, Results, ToolsPage } from "./Results";
 import { Tour } from "./Tour";
 import { RunView, type Account, type Live } from "./RunView";
 import { ACTIVE, STATUS_LABEL, SUGGESTS, dueText, money, shortProblem } from "./util";
@@ -66,7 +67,7 @@ export function App() {
   const toggleEng = () => {
     setEng(!eng);
     if (!eng) return;
-    if (kind === "compare" || kind === "desk") go("/q/needs");
+    if (["compare", "desk", "results", "tools", "method"].includes(kind)) go("/q/needs");
     setDoc((d) => (d && POLICIES.includes(d) ? d : null));
   };
   // The tour starts from the queue in the clerk's view; it runs once on a first visit, and again from the sidebar.
@@ -212,7 +213,8 @@ export function App() {
           <nav className="grp wide only-eng" aria-label="Agent files"><h4>Agent files</h4><ul>{ENG_FILES.filter((p) => files.some((f) => f.path === p)).map((p) => (
             <li key={p}><button type="button" className="nav" onClick={() => setDoc(p)}><FileIcon /><span>{p.split("/").pop()}</span>
               {versions(p) > 1 && <span className="v">v{versions(p)}</span>}</button></li>))}</ul></nav>
-          <a className="nav wide only-eng" href="#/compare" aria-current={kind === "compare" ? "page" : undefined}><Bars />Compare designs</a>
+          <nav className="grp wide only-eng" aria-label="Benchmark"><h4>Benchmark</h4><ul>{([["compare", "Compare designs"], ["results", "Results so far"], ["tools", "QuickBooks: MCP or CLI"], ["method", "How it was measured"]] as const).map(([k, l]) =>
+            <li key={k}><a className="nav" href={`#/${k}`} aria-current={kind === k ? "page" : undefined}>{k === "method" ? <FileIcon /> : <Bars />}{l}</a></li>)}</ul></nav>
           <a className="nav wide only-eng" href="#/desk/AGENTS.md" aria-current={deskPath ? "page" : undefined}><Folder />Whole desk folder</a>
           <div className="sfoot wide">
             <button type="button" className="sw" aria-pressed={eng} onClick={toggleEng}><i />Engineer view</button>
@@ -259,6 +261,9 @@ export function App() {
               : <section className="case"><div className="empty">{list.length ? "Loading…" : ""}</div></section>}
           </div>}
           {kind === "compare" && <Compare invoice={a} />}
+          {kind === "results" && <Results />}
+          {kind === "tools" && <ToolsPage />}
+          {kind === "method" && <Method contracts={contracts} openDoc={setDoc} />}
           {deskPath && <DeskView files={files} path={deskPath} user={user} about={about(deskPath)} onSaved={loadDesk} />}
         </main>
         {toast && <div className="toast" role="status"><span>{toast}</span><button type="button" onClick={() => setToast(null)}>Dismiss</button></div>}

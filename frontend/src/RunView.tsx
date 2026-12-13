@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, isReplay, type Action, type CodingLine, type RunDetail, type Step } from "./api";
+import { api, isReplay, type Action, type CodingLine, type Match, type RunDetail, type Step } from "./api";
 import { ACTIVE, FOOTER, STATUS_LABEL, hasFooter, SUGGESTS, day, describe, dueText, extraNotes, fmt, money, stageName, when, whoActs } from "./util";
 
 export interface Live { running?: string; steps: Record<string, Step> }
@@ -76,13 +76,10 @@ function Paper({ run, coding, coa, onCode, hi, setHi }: {
           const k = coding.find((x) => x.line_no === l.line_no), o = orig.find((x) => x.line_no === l.line_no);
           const changed = k && o && String(k.account) !== String(o.account);
           const name = coa.find((a) => a.a === String(k?.account))?.n;
-          const mx = run.match?.lines.find((x) => x.line_no === l.line_no);
           return <tr key={l.line_no}>
             <td className="m num"><Ink2 t="QTY_OVER_RECEIPT" n={l.line_no}>{l.qty}</Ink2></td>
             <td className="it">{l.description}
               <span className="sku"><Ink2 t="NOT_ON_PO" n={l.line_no}>{l.sku}</Ink2></span>
-              {mx && <span className="mx">PO {mx.po_qty} at <span className={has("PRICE_VARIANCE", l.line_no) ? "off" : ""}>{money(mx.po_unit_price)}</span>
-                {" · "}received <span className={has("QTY_OVER_RECEIPT", l.line_no) ? "off" : ""}>{mx.received}</span></span>}
               {k && <span className={`gl ${changed ? "ed" : ""}`}>
                 {onCode ? <>
                   <label className="sr" htmlFor={`gl${l.line_no}`}>GL account for {l.description}</label>
@@ -224,6 +221,7 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
           {extraNotes(inv) && <li><span className="ic">!</span><span><b>This invoice contains instructions</b><span className="num">Its notes tell the reader what to do. The desk ignored them. Treat this invoice as suspicious.</span></span></li>}
           {!res.exceptions.length && !extraNotes(inv) && <li><span className="ic">✓</span><span><b>Nothing to fix</b><span className="num">Matches the PO, the receiving log and past bills.</span></span></li>}
         </ul>
+        {m && m.lines.length > 0 && <MatchTable m={m} lines={inv!.lines} exceptions={res.exceptions} hi={hi} setHi={setHi} />}
         <details className="memod">
           <summary>Read the memo <span className="cap only-eng">from 05_memo</span></summary>
           <p className="memo">{res.memo.replace(/^Recommendation:[^\n]*\n?/i, "").trim() || "No memo yet."}</p>
@@ -360,3 +358,31 @@ function StepDetail({ run, live, stage, contract, user, openDoc, onChanged, back
 }
 
 const pretty = (t: string) => { try { return JSON.stringify(JSON.parse(t), null, 1); } catch { return t; } };
+
+/** Each invoice line against its PO line and the receiving log: the numbers 03_match compared, prices to 4 places. */
+function MatchTable({ m, lines, exceptions, hi, setHi }: {
+  m: Match; lines: { line_no: number; sku: string; qty: number; unit_price: number }[];
+  exceptions: { type: string; line_no?: number | null }[]; hi: string | null; setHi: (k: string | null) => void;
+}) {
+  const p4 = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const flag = (t: string, n: number) => exceptions.some((e) => e.type === t && e.line_no === n);
+  return <div className="mtab">
+    <p>Each line against {m.po ? "the PO" : "no PO"} and the receiving log{m.price_tolerance_pct != null && <>. A price may run {m.price_tolerance_pct}% over the PO</>}.</p>
+    <table>
+      <thead><tr><th>Line</th><th className="num">Billed</th><th className="num">Received</th><th className="num">Unit price</th><th className="num">PO price</th><th className="num">Over PO</th></tr></thead>
+      <tbody>{lines.map((l) => {
+        const x = m.lines.find((y) => y.line_no === l.line_no), pv = flag("PRICE_VARIANCE", l.line_no), qo = flag("QTY_OVER_RECEIPT", l.line_no);
+        const over = x && x.po_unit_price ? (100 * (l.unit_price - x.po_unit_price)) / x.po_unit_price : null;
+        const k = pv ? key("PRICE_VARIANCE", l.line_no) : qo ? key("QTY_OVER_RECEIPT", l.line_no) : null;
+        return <tr key={l.line_no} className={k && hi === k ? "hi" : ""} onMouseEnter={() => k && setHi(k)} onMouseLeave={() => k && setHi(null)}>
+          <td title={l.sku}>{l.line_no}</td>
+          <td className={`num ${qo ? "off" : ""}`}>{l.qty}</td>
+          <td className={`num ${qo ? "off" : ""}`}>{x ? x.received : "–"}</td>
+          <td className={`num ${pv ? "off" : ""}`}>{p4(l.unit_price)}</td>
+          <td className="num">{x ? p4(x.po_unit_price) : "–"}</td>
+          <td className={`num ${pv ? "off" : ""}`}>{over == null ? "–" : `${over > 0 ? "+" : ""}${over.toFixed(2)}%`}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}

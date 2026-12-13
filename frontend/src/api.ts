@@ -36,7 +36,7 @@ export interface RunSummary {
 export interface Match {
   po: { buyer: string | null; date: string | null } | null;
   lines: { line_no: number; po_qty: number; po_unit_price: number; received: number }[];
-  routing: Record<string, { who: string; what: string }>; controller_over: number | null;
+  routing: Record<string, { who: string; what: string }>; controller_over: number | null; price_tolerance_pct?: number | null;
 }
 export interface RunDetail extends RunSummary { trace: Trace | null; edits: Edit[]; decisions: Decision[]; error: string | null; match?: Match }
 export interface DeskFile { path: string; versions: number; editable: boolean }

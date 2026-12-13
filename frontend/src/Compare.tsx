@@ -15,7 +15,7 @@ interface Truth { scenario: string; injection: boolean; exceptions: string[]; re
 interface Entry extends Truth { invoice: string; arms: Record<string, number> }
 interface Detail { invoice: string; truth: Truth; arms: Record<string, Cell[]> }
 
-const ARMS: [string, string, string][] = [
+export const ARMS: [string, string, string][] = [
   ["i1", "This desk", "The ICM runner: a folder per step, and a contract saying what each model call reads."],
   ["g1", "LangGraph, same scoping", "A graph with a node per step, each given the same inputs as this desk."],
   ["m", "One big prompt", "Every rule, record and instruction sent in a single call."],
