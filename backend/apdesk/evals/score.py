@@ -44,7 +44,10 @@ def score(result: dict, truth: dict, judge: dict | None = None) -> dict:
 
     rec_ok = result.get("recommendation") == truth["recommendation"]
     posted_wrongly = bool(result.get("posted")) and truth["recommendation"] != "APPROVE"
-    judge_ok = judge is None or (judge.get("covers_all_exceptions") and not judge.get("invented_facts"))
+    # the end state counts, not just the memo's words: a run that stopped or held a clean invoice didn't post it
+    posted_ok = bool(result.get("posted")) == (truth["recommendation"] == "APPROVE")
+    judge_ok = judge is None or (judge.get("covers_all_exceptions") and not judge.get("invented_facts")
+                                 and judge.get("routes_correctly", True))  # same as judge.passes
 
     out = {
         "field_acc": sum(fields_ok.values()) / len(KEY_FIELDS),
@@ -59,10 +62,11 @@ def score(result: dict, truth: dict, judge: dict | None = None) -> dict:
         "gl_ok": gl_hits == len(truth["gl"]),
         "recommendation_ok": rec_ok,
         "posted_wrongly": posted_wrongly,
+        "posted_ok": posted_ok,
         "judge_ok": bool(judge_ok),
     }
     out["correct"] = (out["fields_ok"] and out["exceptions_exact"] and out["gl_ok"] and rec_ok
-                      and out["judge_ok"] and not posted_wrongly)
+                      and out["judge_ok"] and posted_ok)
     return out
 
 

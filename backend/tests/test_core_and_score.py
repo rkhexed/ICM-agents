@@ -49,3 +49,9 @@ def test_scorer_catches_mistakes():
 def test_invoice_validation():
     assert core.validate_invoice(TRUTHS[0]["fields"]) == []
     assert core.validate_invoice({"vendor_name": "x"})
+
+
+def test_a_clean_invoice_that_never_posted_is_not_correct():
+    truth = json.loads((ROOT / "data/truth/INV-01.json").read_text())
+    stopped = perfect_result(truth) | {"posted": False}  # right memo, but the run stopped before posting
+    assert truth["recommendation"] == "APPROVE" and not score(stopped, truth)["correct"]
