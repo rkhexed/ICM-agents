@@ -54,6 +54,7 @@ dependencies = [
     { name = "openai" },
     { name = "pypdf" },
     { name = "python-dotenv" },
+    { name = "python-multipart" },
     { name = "tiktoken" },
     { name = "uvicorn" },
 ]
@@ -76,6 +77,7 @@ requires-dist = [
     { name = "openai", specifier = ">=3.66.0" },
     { name = "pypdf", specifier = ">=7.3.1" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "python-multipart", specifier = ">=0.0.34" },
     { name = "tiktoken", specifier = ">=0.14.0" },
     { name = "uvicorn", specifier = ">=0.56.0" },
 ]
