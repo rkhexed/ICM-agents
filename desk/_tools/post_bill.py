@@ -1,9 +1,11 @@
 """06_post: python _tools/post_bill.py <out_dir>  (run from the workspace root)
 
 Refuses unless stages/05b_approve/output/decision.md starts with `approved`.
-Writes bill.json (dry run). Real QuickBooks posting arrives with _tools/qbo.py.
+Writes bill.json. With QBO_POST=1 it also creates the bill in QuickBooks (once: a bill with the same
+DocNumber is found, not posted again) and records its QuickBooks Id in bill.json. Otherwise it is a dry run.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -21,7 +23,19 @@ errors = [e for e in (e1, e2, e3) if e]
 if errors:
     sys.exit(write_check(out, errors))
 bill = build_bill(inv, coding, exc.get("vendor_id"))
+if os.getenv("QBO_POST") == "1":
+    from apdesk import qbo
+    try:
+        q = qbo.QBO()
+        made = q.find("Bill", "DocNumber", bill["DocNumber"]) or q.create(
+            "Bill", qbo.to_qbo_bill(bill, json.loads(qbo.MAP.read_text())))
+    except (qbo.QBOError, FileNotFoundError, KeyError) as e:  # no map (run seed), unknown account, API refusal
+        sys.exit(write_check(out, [f"QuickBooks refused the bill: {type(e).__name__}: {e}"]))
+    bill |= {"qbo_id": made["Id"], "qbo_total": made["TotalAmt"]}
 (out / "bill.json").write_text(json.dumps(bill, indent=1) + "\n")
 lines_total = round(sum(ln["Amount"] for ln in bill["Line"]), 2)
-sys.exit(write_check(out, [] if abs(lines_total - inv["total"]) < 0.005
-                     else [f"bill lines sum to {lines_total}, invoice total is {inv['total']}"]))
+errors = [] if abs(lines_total - inv["total"]) < 0.005 else [
+    f"bill lines sum to {lines_total}, invoice total is {inv['total']}"]
+if "qbo_total" in bill and abs(bill["qbo_total"] - inv["total"]) >= 0.005:
+    errors.append(f"QuickBooks bill {bill['qbo_id']} totals {bill['qbo_total']}, invoice total is {inv['total']}")
+sys.exit(write_check(out, errors))
