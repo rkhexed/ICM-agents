@@ -11,6 +11,7 @@ bench/logs/
 vendor/
 .qbo_tokens.json
 .qbo_map.json
+.qbo_mcp.env
 frontend/node_modules/
 frontend/dist/
 .desk-history/

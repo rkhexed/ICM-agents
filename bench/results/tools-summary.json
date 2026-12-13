@@ -1,0 +1,59 @@
+{
+ "defs": {
+  "cli": {
+   "tools": 1,
+   "tokens": 276
+  },
+  "script": {
+   "tools": 0,
+   "tokens": 0
+  },
+  "mcp-full": {
+   "tools": 144,
+   "tokens": 30432
+  },
+  "mcp-scoped": {
+   "tools": 4,
+   "tokens": 1129
+  },
+  "limit_tpm": 8000
+ },
+ "runs": {
+  "T1": {
+   "cli": {
+    "runs": 5,
+    "ok": 5,
+    "tokens": 970,
+    "turns": 2,
+    "ms": 1605,
+    "too_large": 0
+   },
+   "script": {
+    "runs": 5,
+    "ok": 5,
+    "tokens": 0,
+    "turns": 0,
+    "ms": 551,
+    "too_large": 0
+   }
+  },
+  "T2": {
+   "cli": {
+    "runs": 5,
+    "ok": 5,
+    "tokens": 1569,
+    "turns": 2,
+    "ms": 3006,
+    "too_large": 0
+   },
+   "script": {
+    "runs": 5,
+    "ok": 5,
+    "tokens": 0,
+    "turns": 0,
+    "ms": 739,
+    "too_large": 0
+   }
+  }
+ }
+}

@@ -31,7 +31,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
 from apdesk import core, qbo
 from apdesk.arms.common import DESK, ROOT, chat_kwargs, count_tokens, meter_client
@@ -39,6 +39,8 @@ from apdesk.bench.run import meter_usage
 
 load_dotenv(ROOT / ".env")
 SERVER = ROOT / os.getenv("QBO_MCP_SERVER", "vendor/quickbooks-online-mcp-server/dist/index.js")
+SUMMARY = ROOT / "bench/results/tools-summary.json"
+MCP_STORE = ROOT / ".qbo_mcp.env"  # the MCP server's own token store (gitignored)
 OUT = ROOT / "runs/tools_ab"
 WORK = OUT / "work"  # a desk copy the CLI runs in: _tools, _shared and the bill draft
 VARIANTS = ("mcp-full", "mcp-scoped", "cli", "script")
@@ -75,7 +77,7 @@ def draft(doc: str) -> dict:
 
 def to_openai(tool) -> dict:
     return {"type": "function", "function": {"name": tool.name, "description": tool.description or "",
-                                             "parameters": tool.inputSchema}}
+                                             "parameters": tool.input_schema}}
 
 
 def run_cli(cmd: str) -> str:
@@ -105,16 +107,31 @@ async def with_tools(variant: str, fn):
         async def call(name, args):
             return run_cli(args.get("cmd", "")) if name == "run" else json.dumps({"error": f"no tool {name}"})
         return await fn([CLI_TOOL], call)
-    from mcp import ClientSession, StdioServerParameters, types
-    from mcp.client.stdio import stdio_client
     if not SERVER.exists():
         raise FileNotFoundError(f"MCP server not built at {SERVER.relative_to(ROOT)}")
     env = {k: v for k, v in os.environ.items() if k.startswith(("QUICKBOOKS_", "PATH", "HOME"))}
+    # Both clients refresh the same Intuit grant, and Intuit retires a refresh token once it rotates. The server keeps
+    # its token as KEY=value lines in its own store (never our JSON one): it starts from our latest token, and any
+    # token it rotates to comes back to ours when it exits.
     store = json.loads(qbo.STORE.read_text()) if qbo.STORE.exists() else {}
-    # ponytail: both clients refresh the same Intuit grant; the server gets our latest refresh token at each start
-    env["QUICKBOOKS_REFRESH_TOKEN"] = store.get("refresh_token", env.get("QUICKBOOKS_REFRESH_TOKEN", ""))
+    token = store.get("refresh_token") or env.get("QUICKBOOKS_REFRESH_TOKEN", "")
+    MCP_STORE.write_text(f"QUICKBOOKS_REFRESH_TOKEN={token}\nQUICKBOOKS_REALM_ID={env.get('QUICKBOOKS_REALM_ID', '')}\n")
+    MCP_STORE.chmod(0o600)
+    env |= {"QUICKBOOKS_REFRESH_TOKEN": token, "QUICKBOOKS_TOKEN_STORE_PATH": str(MCP_STORE)}
     if variant == "mcp-scoped":
         env |= {"QUICKBOOKS_DISABLE_UPDATE": "true", "QUICKBOOKS_DISABLE_DELETE": "true"}
+    try:
+        return await _mcp_session(variant, env, fn)
+    finally:
+        rotated = dotenv_values(MCP_STORE).get("QUICKBOOKS_REFRESH_TOKEN")
+        if rotated and rotated != token:
+            store = json.loads(qbo.STORE.read_text()) if qbo.STORE.exists() else {}
+            qbo.STORE.write_text(json.dumps(store | {"refresh_token": rotated}))
+
+
+async def _mcp_session(variant: str, env: dict, fn):
+    from mcp import ClientSession, StdioServerParameters, types
+    from mcp.client.stdio import stdio_client
     async with stdio_client(StdioServerParameters(command="node", args=[str(SERVER)], env=env)) as (r, w):
         async with ClientSession(r, w) as s:
             await s.initialize()
@@ -122,7 +139,7 @@ async def with_tools(variant: str, fn):
             while True:
                 page = await s.list_tools(params=types.PaginatedRequestParams(cursor=cursor) if cursor else None)
                 tools += page.tools
-                if not (cursor := page.nextCursor):
+                if not (cursor := page.next_cursor):
                     break
             if variant == "mcp-scoped":
                 tools = [t for t in tools if t.name in SCOPED]
@@ -187,32 +204,45 @@ def run_one(task: str, variant: str, rep: int, model: str) -> dict:
 
 def defs() -> None:
     """Definition tokens each variant sends on every model call, without calling a model."""
-    rows = {"cli": count_tokens(json.dumps([CLI_TOOL])) + count_tokens((DESK / "_tools/qbo.md").read_text()),
-            "script": 0}
+    rows = {"cli": {"tools": 1, "tokens": count_tokens(json.dumps([CLI_TOOL]))
+                    + count_tokens((DESK / "_tools/qbo.md").read_text())}, "script": {"tools": 0, "tokens": 0}}
     for v in ("mcp-full", "mcp-scoped"):
         async def count(tools, call):
             return len(tools), count_tokens(json.dumps(tools))
         try:
             n, toks = asyncio.run(with_tools(v, count))
-            rows[v] = toks
+            rows[v] = {"tools": n, "tokens": toks}
             print(f"{v:<11} {n:>4} tools {toks:>7,} tokens per call")
         except Exception as e:
             print(f"{v:<11} not measured: {type(e).__name__}: {str(e)[:120]}")
-    print(f"{'cli':<11} {1:>4} tool  {rows['cli']:>7,} tokens per call (tool + qbo.md)\nscript         0 tools       0")
+    save("defs", rows | {"limit_tpm": int(os.getenv("METER_TPM", 8000))})
+    print(f"{'cli':<11} {1:>4} tool  {rows['cli']['tokens']:>7,} tokens per call (tool + qbo.md)\nscript         0 tools       0")
     print(f"free-tier limit for comparison: {int(os.getenv('METER_TPM', 8000)):,} tokens per minute")
+
+
+def save(key: str, value) -> None:
+    """bench/results/tools-summary.json: what the results page and docs read."""
+    old = json.loads(SUMMARY.read_text()) if SUMMARY.exists() else {}
+    SUMMARY.write_text(json.dumps(old | {key: value}, indent=1))
 
 
 def report() -> str:
     rows = ["task variant     runs  ok   median tokens  median turns  def tokens  median ms"]
+    runs = {}
     for task in TASKS:
         for v in VARIANTS:
             rs = [json.loads(p.read_text()) for p in sorted((OUT / task / v).glob("*.json"))]
             if not rs:
                 continue
             med = lambda xs: sorted(xs)[len(xs) // 2]  # noqa: E731
+            runs.setdefault(task, {})[v] = {
+                "runs": len(rs), "ok": sum(r["ok"] for r in rs), "tokens": med([r["usage"]["total"] for r in rs]),
+                "turns": med([r["turns"] for r in rs]), "ms": med([r["ms"] for r in rs]),
+                "too_large": sum(r["usage"].get("too_large", 0) for r in rs)}
             rows.append(f"{task:<4} {v:<11} {len(rs):>4} {sum(r['ok'] for r in rs):>3}  "
                         f"{med([r['usage']['total'] for r in rs]):>13,} {med([r['turns'] for r in rs]):>13} "
                         f"{max(r['def_tokens'] for r in rs):>11,} {med([r['ms'] for r in rs]):>10,}")
+    save("runs", runs)
     return "\n".join(rows)
 
 
