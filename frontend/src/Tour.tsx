@@ -11,31 +11,31 @@ type Stop = {
 const byText = (sel: string, t: string) => () => [...document.querySelectorAll(sel)].find((e) => e.textContent?.includes(t));
 const STOPS: Stop[] = [
   { part: "The desk", title: "An AI desk for the invoices that don't match",
-    body: "When a supplier invoice comes in, the desk reads it, checks it against the purchase order and what was received, codes each line to a GL account and drafts a memo. Nothing posts to QuickBooks until a person approves it. This tour takes about two minutes, and you can skip it at any point." },
+    body: "It reads each invoice, checks it against the PO and what was received, codes it and drafts a memo. Nothing posts until a person approves. Two minutes; skip any time." },
   { part: "The desk", at: () => document.querySelector('.qi[data-src="INV-13.pdf"]') || document.querySelector(".qi"), click: true, title: "The queue",
-    body: "Invoices waiting for a person, each with what the desk suggests and what's wrong with it. Click the highlighted invoice to open it." },
+    body: "Invoices waiting for you, with the desk's suggestion. Open the highlighted one." },
   { part: "The desk", at: ".paper", title: "The invoice",
-    body: "The invoice as the desk read it. Red-pen circles mark the numbers that don't match the purchase order or what was received." },
+    body: "Red circles mark the numbers that don't match the PO or what was received." },
   { part: "The desk", at: ".sum", title: "What the desk suggests",
-    body: "Its verdict, each problem with who has to act on it, and the memo it drafted. Text on the invoice is treated as data: when its notes give instructions, the desk flags them instead of following them." },
+    body: "Each problem, who acts on it, and the drafted memo. Instructions hidden in an invoice get flagged, not followed." },
   { part: "The desk", at: ".dbar", title: "You decide",
-    body: "Approve posts the bill. Hold and reject need a note for the record. The model has no way to post anything: only this button does." },
+    body: "Only this button posts. The model can't." },
   { part: "The desk", at: ".tl", title: "History",
-    body: "Every step is tagged: checked by a rule, proposed by the model, or done by a person, so anyone auditing the bill can tell which is which." },
+    body: "Every step is tagged: checked by a rule, proposed by the model, or done by a person." },
   { part: "For engineers", at: ".sw", click: true, wide: true, title: "Engineer view",
-    body: "That's what a clerk sees. Turn on Engineer view to see how the desk works underneath." },
+    body: "That's the clerk's view. Turn this on to see underneath." },
   { part: "For engineers", at: byText(".route .st", "Memo"), click: true, wide: true, title: "A folder per step",
-    body: "Each step is a numbered folder with a markdown contract. Scripts do the matching and the checks, and the model is called three times. The bars show how much each call read. Open the memo step." },
+    body: "Each step is a folder with a markdown contract. Bars show what each model call read. Open the memo step." },
   { part: "For engineers", at: () => document.querySelector(".lbar.big")?.parentElement, wide: true, title: "What the model saw",
-    body: "Only the files that step's contract lists, grouped by context layer, with token counts. Nothing else on the desk goes into the prompt; the \"told not to load\" line comes straight from the contract." },
+    body: "Only the files its contract lists, with token counts." },
   { part: "For engineers", at: 'nav[aria-label="Agent folders"]', wide: true, title: "The prompts are files",
-    body: "These are the step contracts the model works from. Open one to read it. Running the desk yourself, you can edit them, and every save is versioned." },
+    body: "The step contracts. Run locally, they're editable and versioned." },
   { part: "For engineers", at: 'a[href="#/compare"]', click: true, wide: true, title: "Compare designs",
-    body: "The same invoices also ran through LangGraph and through one big prompt, on the same model. Open the comparison." },
+    body: "The same invoices through LangGraph and one big prompt. Open it." },
   { part: "For engineers", at: ".arm:nth-child(4)", wide: true, title: "Four designs, one invoice",
-    body: "Each column shows whether that design got the invoice right, every model call against the free tier's 8K limit, and what its biggest call read. This one is the default LangGraph agent: it tried to post the bill whose notes called it pre-approved." },
+    body: "The default LangGraph agent tried to post the invoice whose notes called it pre-approved." },
   { part: "Done", title: "That's the tour",
-    body: "About this project, at the bottom of the sidebar, has the results and the links to the write-up. Take the tour again from there any time." },
+    body: "Results and the write-up are under Benchmark in the sidebar." },
 ];
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -43,7 +43,7 @@ const PAD = 6, GAP = 14, M = 12;
 
 export function Tour({ onEnd }: { onEnd: () => void }) {
   const [stops] = useState(() => matchMedia("(max-width: 860px)").matches
-    ? [...STOPS.filter((s) => !s.wide).slice(0, -1), { ...STOPS.at(-1)!, body: "Engineer view, the agent's files and the comparison of designs open on a wider screen." }]
+    ? [...STOPS.filter((s) => !s.wide).slice(0, -1), { ...STOPS.at(-1)!, body: "Engineer view and the benchmark open on a wider screen." }]
     : STOPS);
   const [i, setI] = useState(0);
   const [hole, setHole] = useState<Box | null>(null);

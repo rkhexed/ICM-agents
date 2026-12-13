@@ -218,13 +218,13 @@ export function App() {
           <a className="nav wide only-eng" href="#/desk/AGENTS.md" aria-current={deskPath ? "page" : undefined}><Folder />Whole desk folder</a>
           <div className="sfoot wide">
             <button type="button" className="sw" aria-pressed={eng} onClick={toggleEng}><i />Engineer view</button>
-            <p>Brennock Fabrication is fictional. Every invoice here is synthetic. <a className="lnk" href="#/about">About this project</a> · <button type="button" className="lnk" onClick={startTour}>Take the tour</button></p>
+            <p>Fictional company, synthetic invoices. <a className="lnk" href="#/about">About</a> · <button type="button" className="lnk" onClick={startTour}>Take the tour</button></p>
           </div>
         </aside>
 
         <main className="main">
           {down && <div className="banner" role="alert">{down}</div>}
-          {replay && <p className="demo"><b>Recorded demo.</b> Every invoice here is a real run of the desk, replayed. The approvals are staged, and approving or editing only works when you run the desk yourself.</p>}
+          {replay && <p className="demo"><b>Recorded demo.</b> Real runs, replayed. Approving and editing work when you run the desk locally.</p>}
           {view && <div className={`work ${runId ? "open" : ""}`}>
             <section className="queue" aria-label={VIEWS.find((v) => v.id === view)?.label}>
               <div className="qh"><h3>{VIEWS.find((v) => v.id === view)?.label} <span>{list.length}</span></h3>

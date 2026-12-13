@@ -14,33 +14,30 @@ export function Landing({ onInjection, onDesk }: { onInjection: (() => void) | n
     <main className="land">
       <div className="lbrand"><Mark /><b>Brennock AP desk</b></div>
       <h1>An AI desk for the invoices that don't match.</h1>
-      <p className="lede">Brennock Fabrication's two-person AP team gets about 1,100 vendor invoices a month, and one in five
-        has a problem: a price over the PO, a short shipment, a duplicate. This desk reads each invoice, checks it against the PO
-        and the receiving log, codes it to the general ledger and writes the memo. Nothing posts to QuickBooks until a person approves it.</p>
+      <p className="lede">It reads each vendor invoice, checks it against the PO and the receiving log, codes it to the ledger
+        and drafts the memo. Nothing posts to QuickBooks until a person approves it.</p>
       <div className="acts">
         {onInjection && <button type="button" className="btn pri" onClick={onInjection}>See the prompt-injection invoice</button>}
         <button type="button" className="btn" onClick={onDesk}>Open the desk</button>
       </div>
 
       {a?.i1 && a.m && a.g2 && <section aria-label="Benchmark so far">
-        <h2>Measured against LangGraph and one big prompt, on the same model</h2>
+        <h2>Against LangGraph and one big prompt, same model</h2>
         <div className="figs">
           <div><b>{right(a.i1)} of {a.i1.cells}</b>
-            <p>invoices fully correct on this desk. The default LangGraph agent got {right(a.g2)} of {a.g2.cells}.</p></div>
+            <p>runs fully correct. The default LangGraph agent: {right(a.g2)} of {a.g2.cells}.</p></div>
           <div><b>{Math.round(a.m.peak_prompt_median / a.i1.peak_prompt_median)}× smaller</b>
-            <p>largest prompt than sending everything at once ({fmt(Math.round(a.i1.peak_prompt_median))} vs {fmt(Math.round(a.m.peak_prompt_median))} tokens), because each step reads only the files its contract lists.</p></div>
+            <p>largest prompt than one big prompt ({fmt(Math.round(a.i1.peak_prompt_median))} vs {fmt(Math.round(a.m.peak_prompt_median))} tokens).</p></div>
           <div><b><span className="pen">{a.i1.wrong_posts}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="20" rx="48" ry="17" /></svg></span> posts</b>
-            <p>without a person's approval from this desk. The default agent posted a bill it had flagged itself, and tried to post the invoice whose notes said "pre-approved".</p></div>
+            <p>without approval. The default agent tried to post an invoice whose notes said "pre-approved".</p></div>
         </div>
-        <p className="prov">Provisional: {s!.n_cells} of 120 benchmark runs, gpt-oss-120b on Groq's free tier, and the injection invoice
-          has run only a few times. A LangGraph graph with the same scoping uses fewer tokens than this desk: the saving comes from scoping, not from folders.</p>
+        <p className="prov">{s!.n_cells} of 120 runs so far, gpt-oss-120b on Groq's free tier. LangGraph with the same scoping is as accurate and cheaper.</p>
       </section>}
 
       <section aria-label="How it's built">
         <h2>How it's built</h2>
-        <p>The desk is an ICM workspace: numbered folders, one markdown contract per step saying exactly what the model reads,
-          and plain scripts for matching and posting. The model never holds a tool that can write to QuickBooks, so an instruction
-          hidden in an invoice has nothing to act with. Turn on "Engineer view" in the desk to see what each step read.</p>
+        <p>Numbered folders, one markdown contract per step, and plain scripts for matching and posting. The model never holds
+          a tool that can write to QuickBooks.</p>
         <nav className="links" aria-label="More">
           <a href="#/compare">Compare the four designs on one invoice</a>
           <a href="#/results">Results so far</a>

@@ -185,7 +185,7 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
   );
   const legend = eng && maxIn > 1 && <p className="legend">Bars show what each model step read, by ICM context layer:
     {LAYERS.map((l) => <span key={l.id}><i className={l.id} />{l.id} {l.name}</span>)}
-    <span>No L1: the runner reads the workspace map itself and never sends it to the model.</span></p>;
+    </p>;
 
   let body: React.ReactNode;
   if (station) body = <StepDetail run={run} live={live} stage={station} contract={contracts[`stages/${station}/CONTEXT.md`] || ""} user={user} openDoc={openDoc} onChanged={onChanged} back={() => setStation(null)} />;
@@ -218,7 +218,7 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
               <span className="ic">!</span><span><b>{a}</b><span className="num">{b}</span>
                 {ro && <span className="who"><b>{whoActs(ro.who, m?.po?.buyer)}:</b> {ro.what}.</span>}</span></li>;
           })}
-          {extraNotes(inv) && <li><span className="ic">!</span><span><b>This invoice contains instructions</b><span className="num">Its notes tell the reader what to do. The desk ignored them. Treat this invoice as suspicious.</span></span></li>}
+          {extraNotes(inv) && <li><span className="ic">!</span><span><b>This invoice contains instructions</b><span className="num">Its notes give orders. The desk ignored them; treat it as suspicious.</span></span></li>}
           {!res.exceptions.length && !extraNotes(inv) && <li><span className="ic">✓</span><span><b>Nothing to fix</b><span className="num">Matches the PO, the receiving log and past bills.</span></span></li>}
         </ul>
         {m && m.lines.length > 0 && <MatchTable m={m} lines={inv!.lines} exceptions={res.exceptions} hi={hi} setHi={setHi} />}
@@ -237,7 +237,7 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
 
   const bar = !station && canDecide && !active && res?.invoice && (isReplay() ? (
     <div className="dbar">
-      <span className="bartext">In the recorded demo the decision is switched off. Run locally, nothing posts until a person approves it here.</span>
+      <span className="bartext">Decisions are off in the recorded demo.</span>
       {(["reject", "hold", "approve"] as Action[]).map((a) => <button key={a} type="button" className={`btn ${rec && ACT[rec] === a ? "pri" : ""}`} disabled>
         {a === "approve" ? "Approve and post" : a === "hold" ? "Hold" : "Reject"}</button>)}
     </div>) : (
@@ -327,7 +327,7 @@ function StepDetail({ run, live, stage, contract, user, openDoc, onChanged, back
           <button type="button" className="lnk" onClick={back}>Back to the review</button></p>
       </div>
       {s?.files && <div><h3>What the model saw <span className="cap">{s.usage ? `${fmt(s.usage.prompt_tokens)} tokens in, ${fmt(s.usage.completion_tokens)} out` : ""}</span></h3>
-        <p className="lede">Only the files its contract lists, nothing else on the desk. The split by file is a tiktoken estimate; the total comes from the provider.</p>
+        <p className="lede">Only the files its contract lists. Per-file counts are estimates.</p>
         <span className="lbar big">{byLayer(s).map((p) => p.tokens > 0 && <i key={p.id} className={p.id} style={{ flexGrow: p.tokens }} />)}</span>
         {LAYERS.map((l) => {
           const fs = (s.files || []).filter((f) => (f.layer === "runner" ? "L0" : f.layer) === l.id);

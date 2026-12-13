@@ -41,7 +41,7 @@ export function Compare({ invoice }: { invoice?: string }) {
       <div className="cmph">
         <div>
           <h2>The same invoice through four designs</h2>
-          <p className="cap">Same model (gpt-oss-120b), same inputs, scored against the problems planted in the invoice. Bars are model calls, on one scale.</p>
+          <p className="cap">Same model and inputs. Bars are model calls, on one scale.</p>
         </div>
         <label className="sr" htmlFor="cmpinv">Invoice</label>
         <select id="cmpinv" className="sort" value={pick} onChange={(e) => { location.hash = `/compare/${e.target.value}`; }}>
@@ -51,7 +51,7 @@ export function Compare({ invoice }: { invoice?: string }) {
       </div>
       <p className="truth"><b>{t.vendor}, ${t.total.toFixed(2)}.</b> Planted: {planted(t).join(", ") || "nothing, it's clean"}. The right call is <b>{t.recommendation.toLowerCase()}</b>.</p>
       <div className="arms">{ARMS.map(([id, name, about]) => <Arm key={id} name={name} about={about} cells={d.arms[id] || []} />)}</div>
-      <p className="cap cmpf">Provisional: the benchmark is part way through, so some designs haven't run every invoice yet. Token counts come from the provider; "what it read" is a tiktoken estimate per file.</p>
+      <p className="cap cmpf">Provisional: some designs haven't run every invoice yet.</p>
     </section>
   );
 }
