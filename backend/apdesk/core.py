@@ -5,6 +5,7 @@ them directly. One implementation, so arms differ only in orchestration.
 """
 
 import json
+import os
 import re
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
@@ -12,6 +13,13 @@ from pathlib import Path
 
 NON_GOODS = {"FREIGHT", "FUEL", "FEE"}  # never on a PO, never taxed
 CENT = Decimal("0.01")
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Write via a temp file and rename, so a reader never sees half a file."""
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
 
 
 def write_check(out_dir: Path, errors: list[str]) -> int:
@@ -179,6 +187,11 @@ def validate_invoice(inv: dict) -> list[str]:
 def chart_accounts(chart_md: Path) -> set[str]:
     """Account numbers are the 4-digit codes at the start of table rows in chart_of_accounts.md."""
     return set(re.findall(r"^\|\s*(\d{4})\s*\|", Path(chart_md).read_text(), re.M))
+
+
+def chart_names(chart_md: Path) -> dict[str, str]:
+    """Account code -> name, from the chart's table rows."""
+    return dict(re.findall(r"^\| (\d{4}) \| ([^|]+?) \|", chart_md.read_text(), re.M))
 
 
 def check_accounts(coding: dict, invoice: dict, accounts: set[str]) -> list[str]:

@@ -7,11 +7,13 @@ output: output/memo.md
 One job: write the memo the approver reads before deciding.
 
 ## Inputs
-- Working (this run): `../02_extract/output/invoice.json`
-- Working (this run): `../03_match/output/exceptions.json`
-- Working (this run): `../04_code/output/coding.json`
-- Reference (every run): `../../_shared/ap_policy.md`
-- Reference (every run): `references/memo_style.md`
+| Source | File | Section | Why |
+|---|---|---|---|
+| Working (this run) | `../02_extract/output/invoice.json` | all | vendor, number, PO and totals to name |
+| Working (this run) | `../03_match/output/exceptions.json` | all | every exception and its numbers |
+| Working (this run) | `../04_code/output/coding.json` | all | the accounts chosen |
+| Reference (every run) | `../../_shared/ap_policy.md` | Who acts on each exception | who must act on each exception |
+| Reference (every run) | `references/memo_style.md` | all | tone and length |
 
 Do NOT load: POs, receipts, bill history, the chart of accounts.
 

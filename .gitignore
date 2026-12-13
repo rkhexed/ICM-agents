@@ -10,5 +10,9 @@ runs/
 bench/logs/
 vendor/
 .qbo_tokens.json
+.qbo_map.json
 frontend/node_modules/
 frontend/dist/
+.desk-history/
+bench/judge/
+bench/judge-keys/

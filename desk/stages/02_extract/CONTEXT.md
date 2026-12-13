@@ -7,8 +7,10 @@ output: output/invoice.json
 One job: turn the intake text into `invoice.json` matching the schema.
 
 ## Inputs
-- Working (this run): `../01_intake/output/invoice.txt`
-- Reference (every run): `../../_shared/invoice_schema.md`
+| Source | File | Section | Why |
+|---|---|---|---|
+| Working (this run) | `../01_intake/output/invoice.txt` | all | the invoice text to copy fields from |
+| Reference (every run) | `../../_shared/invoice_schema.md` | all | the shape invoice.json must have |
 
 Do NOT load: POs, receipts, bill history, the chart of accounts, other stages' outputs.
 

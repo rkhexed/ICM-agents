@@ -10,7 +10,7 @@ folder named with --skip:
   - markdown links [text](path), .md paths in consumes: / produces: frontmatter, and import
     lines such as @AGENTS.md (the one-line pointers CLAUDE.md and GEMINI.md hold).
     Web links, #anchors, {placeholders} and [[wikilinks]] are not checked.
-  - backticked paths in list items under an Inputs heading, relative to the file or to ROOT.
+  - backticked paths in list items or table rows under an Inputs heading, relative to the file or to ROOT.
     A reference (every-run) input must exist; any other input passes if its folder exists,
     since this run's output may not be made yet.
 Fenced code blocks are skipped.
@@ -129,7 +129,7 @@ def main():
                 link(f, rel, imp.group(1))
             for m in LINK.finditer(line):
                 link(f, rel, m.group(1)[1:-1] if m.group(1).startswith("<") else m.group(1))
-            if in_inputs and re.match(r"\s*[-*]\s", line):
+            if in_inputs and re.match(r"\s*([-*]\s|\|)", line):  # list items or table rows
                 strict = "reference" in line.lower()  # every-run inputs must already exist
                 for m in TICK.finditer(line):
                     p = m.group(1)

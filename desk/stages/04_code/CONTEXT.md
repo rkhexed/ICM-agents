@@ -7,10 +7,12 @@ output: output/coding.json
 One job: choose one general-ledger account for every invoice line.
 
 ## Inputs
-- Working (this run): `../02_extract/output/invoice.json`
-- Working (this run): `../03_match/output/gl_candidates.json`
-- Reference (every run): `../../_shared/chart_of_accounts.md`
-- Reference (every run): `../../_shared/coding_rules.md`
+| Source | File | Section | Why |
+|---|---|---|---|
+| Working (this run) | `../02_extract/output/invoice.json` | all | the lines to code |
+| Working (this run) | `../03_match/output/gl_candidates.json` | all | accounts this vendor's similar lines used before |
+| Reference (every run) | `../../_shared/chart_of_accounts.md` | all | the only accounts allowed |
+| Reference (every run) | `../../_shared/coding_rules.md` | all | rules that override the candidates |
 
 Do NOT load: POs, receipts, exceptions, the AP policy.
 

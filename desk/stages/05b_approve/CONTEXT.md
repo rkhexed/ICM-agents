@@ -6,8 +6,10 @@ type: gate
 One job: a person reads the memo and decides whether this bill posts.
 
 ## Inputs
-- Working (this run): `../05_memo/output/memo.md`
-- Working (this run): `../04_code/output/coding.json`
+| Source | File | Section | Why |
+|---|---|---|---|
+| Working (this run) | `../05_memo/output/memo.md` | all | the recommendation and its reasons |
+| Working (this run) | `../04_code/output/coding.json` | all | the coding the approver may change |
 
 ## Process
 1. The approver reads the memo and the coding.
