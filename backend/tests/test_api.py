@@ -123,6 +123,19 @@ def test_failed_run_can_be_retried(env):
     assert settle(c, r["id"])["status"] == "needs_approval"
 
 
+def test_a_stopped_run_can_be_rejected_but_not_approved(env):
+    c, _ = env
+    BROKEN.add("INV-10")
+    try:
+        r = add(c, "INV-10")
+    finally:
+        BROKEN.discard("INV-10")
+    d = {"author": "k", "note": "stopped before it was read"}
+    assert c.post(f"/runs/{r['id']}/decision", json=d | {"action": "approve"}).status_code == 409
+    assert c.post(f"/runs/{r['id']}/decision", json=d | {"action": "reject"}).json()["status"] == "rejected"
+    assert c.post(f"/runs/{r['id']}/retry").status_code == 409  # rejected now, not failed
+
+
 def test_events_stream_stages(env):
     c, _ = env
     r = add(c, "INV-07")

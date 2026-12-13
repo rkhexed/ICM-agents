@@ -112,6 +112,7 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
 }) {
   const [picked, setStation] = useState<string | null>(null);
   const station = eng ? picked : null;  // stage internals are engineer view only
+  useEffect(() => { if (!eng) setStation(null); }, [eng]);  // turning it back on starts from the review
   const [coding, setCoding] = useState<CodingLine[] | null>(null);
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -195,11 +196,16 @@ export function RunView({ run, live, eng, stages, contracts, coa, user, onChange
     <div className="rv"><div className="outcome bad"><b>This invoice stopped part way through.</b> {(() => {
       const st = t?.steps.find((x) => x.check && x.check !== "pass"), why = st?.check!.replace(/^fail:\s*/, "");
       if (eng) return run.error ? run.error.split("\n")[0] : st ? `The ${st.stage} check refused its output: ${why}` : t?.status;
-      return st ? (st.stage.includes("extract") ? `Couldn't read this invoice reliably: ${why}` : `It stopped at the ${stageName(st.stage).toLowerCase()} step: ${why}`) : "";
+      if (st) return st.stage.includes("extract") ? `Couldn't read this invoice reliably: ${why}` : `It stopped at the ${stageName(st.stage).toLowerCase()} step: ${why}`;
+      const e = run.error || "";
+      return /budget_stop|daily token budget/.test(e) ? "Today's allowance of AI calls is used up. Retry tomorrow."
+        : /Connection|Timeout/.test(e) ? "The desk couldn't reach the AI service, so nothing was read. Retry in a moment."
+        : "It stopped before any step finished. Retry, and if it stops again, Engineer view shows the error.";
     })()}
-      <div className="row"><button type="button" className="btn pri" disabled={busy} onClick={() => act(() => api.retry(run.id))}>Retry</button></div></div>
+      {!isReplay() && <div className="row"><button type="button" className="btn pri" disabled={busy} onClick={() => act(() => api.retry(run.id))}>Retry</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => act(() => api.decide(run.id, "reject", user, "Removed from the queue: the run stopped part way through."))}>Remove from the queue</button></div>}</div>
       {eng && run.error && <details><summary>Details</summary><pre className="code">{run.error}</pre></details>}</div>);
-  else if (!res?.invoice) body = <div className="rv"><p className="memo">{active ? `Running ${stageName(live.running || "intake").toLowerCase()}. Each step shows above as it finishes.` : "No extracted invoice yet."}</p></div>;
+  else if (!res?.invoice) body = <div className="rv"><p className="memo">{last ? <>Rejected by {last.author}, {when(last.at)}: “{last.note}”</> : active ? `Running ${stageName(live.running || "intake").toLowerCase()}. Each step shows above as it finishes.` : "No extracted invoice yet."}</p></div>;
   else body = (
     <div className="rv">
       <div className="sum">

@@ -22,7 +22,7 @@ Needs [uv](https://docs.astral.sh/uv/), Python 3.12, Node 20 and a free [Groq](h
 ```bash
 uv sync
 uv run python -m apdesk.data.generate --seed 7          # synthetic records and 15 invoice PDFs
-uv run uvicorn apdesk.api:app --port 8010               # the desk API
+uv run uvicorn apdesk.api:app --port 8010               # the desk API (starts the meter if it isn't running)
 cd frontend && npm install && npm run dev               # http://localhost:5173
 ```
 

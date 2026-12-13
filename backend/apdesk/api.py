@@ -38,6 +38,7 @@ from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
@@ -74,6 +75,21 @@ def default_client(run_id: str, meta: dict):
     return meter_client("live", run_id, 1)
 
 
+def ensure_meter() -> None:
+    """Model calls go through the meter (it holds the key and the free-tier limits). Start it here if it isn't up."""
+    port = int(os.getenv("METER_PORT", 8787))
+    try:
+        httpx.get(f"http://127.0.0.1:{port}/health", timeout=1)
+        return  # already running, e.g. the benchmark's own
+    except httpx.HTTPError:
+        pass
+    import uvicorn
+
+    from apdesk import meter
+    server = uvicorn.Server(uvicorn.Config(meter.create_app(), host="127.0.0.1", port=port, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True).start()
+
+
 # Live mode works on its own copy of the desk, so approvals and contract edits made in the app never
 # change the committed desk/ the benchmark runs on. Moving an improvement back into desk/ is a deliberate step.
 LIVE_DESK = ROOT / "runs/desk-live"
@@ -105,8 +121,8 @@ def create_app(runs_root: Path = ROOT / "runs/live", make_client=default_client,
         events.setdefault(run_id, []).append({"kind": kind, "at": time.time(), **data})
 
     def status(rd: Path) -> str:
-        if (rd / "error.txt").exists():
-            return "failed"
+        if (rd / "error.txt").exists():  # a person can reject a run that stopped, to clear it from the queue
+            return "rejected" if (read_json(rd / "decisions.json") or [{}])[-1].get("action") == "reject" else "failed"
         trace = read_json(rd / "trace.json")
         if rd.name in active:
             return "running" if events.get(rd.name) else "queued"
@@ -198,6 +214,8 @@ def create_app(runs_root: Path = ROOT / "runs/live", make_client=default_client,
 
     @asynccontextmanager
     async def lifespan(_app):
+        if make_client is default_client:
+            ensure_meter()
         threading.Thread(target=work, daemon=True).start()
         for rd in sorted(runs_root.iterdir()):  # resume anything a restart interrupted
             if (rd / "meta.json").exists() and status(rd) in ("queued", "running"):
@@ -282,13 +300,18 @@ def create_app(runs_root: Path = ROOT / "runs/live", make_client=default_client,
     @app.post("/runs/{run_id}/decision")
     def decide(run_id: str, d: Decision) -> dict:
         rd = rdir(run_id)
-        if status(rd) not in ("needs_approval", "held", "rejected"):
-            raise HTTPException(409, f"can't decide a run that is {status(rd)}")
+        stopped = (rd / "error.txt").exists()  # never reached the gate: it can only be rejected, or retried
+        if status(rd) not in ("needs_approval", "held", "rejected") and not (stopped and d.action == "reject"):
+            raise HTTPException(409, f"can't {d.action} a run that is {status(rd)}")
+        if stopped and d.action != "reject":
+            raise HTTPException(409, "this run stopped before the memo: retry it first")
         if d.action != "approve" and not d.note.strip():
             raise HTTPException(422, f"say why you {d.action} it: the note is what the next person reads")
         log = read_json(rd / "decisions.json", [])
         log.append(d.model_dump() | {"at": time.strftime("%Y-%m-%dT%H:%M:%S")})
         write_atomic(rd / "decisions.json", json.dumps(log, indent=1))
+        if stopped:
+            return summary(rd)
         first = "approved" if d.action == "approve" else f"{DECISIONS[d.action]}: {d.note or 'no note'}"
         (rd / "stages/05b_approve/output/decision.md").write_text(f"{first}\nby {d.author}\n")
         if d.action == "approve":

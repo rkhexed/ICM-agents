@@ -62,6 +62,13 @@ export function App() {
   const [sort, setSort] = useState<"new" | "due" | "big">("new");
   const [eng, setEng] = useState(() => localStorage.getItem("apdesk-eng") === "1");
   useEffect(() => { document.body.classList.toggle("eng", eng); localStorage.setItem("apdesk-eng", eng ? "1" : "0"); }, [eng]);
+  // Turning engineer view off closes what only it shows: the comparison, the desk folder, an agent file.
+  const toggleEng = () => {
+    setEng(!eng);
+    if (!eng) return;
+    if (kind === "compare" || kind === "desk") go("/q/needs");
+    setDoc((d) => (d && POLICIES.includes(d) ? d : null));
+  };
   // The tour starts from the queue in the clerk's view; it runs once on a first visit, and again from the sidebar.
   const [tour, setTour] = useState(false);
   const startTour = () => { setDoc(null); setEng(false); go("/q/needs"); setTour(true); };
@@ -120,6 +127,10 @@ export function App() {
     return () => es.close();
   }, [following, runId, loadRun, loadRuns]);
   useEffect(() => { if (run && run.id === runId && status && run.status !== status) loadRun(run.id); }, [status, run, runId, loadRun]);
+  // "Running" only lists work in progress: once the open run finishes, follow it to where it now belongs.
+  useEffect(() => {
+    if (view === "running" && status && !ACTIVE.includes(status)) location.replace(`#/q/${VIEWS.find((v) => v.has.includes(status))!.id}/${runId}`);
+  }, [view, status, runId]);
 
   const changed = () => { if (runId) loadRun(runId); loadRuns(); };
   const say = (t: string) => { setToast(t); setTimeout(() => setToast((x) => (x === t ? null : x)), 6000); };
@@ -204,7 +215,7 @@ export function App() {
           <a className="nav wide only-eng" href="#/compare" aria-current={kind === "compare" ? "page" : undefined}><Bars />Compare designs</a>
           <a className="nav wide only-eng" href="#/desk/AGENTS.md" aria-current={deskPath ? "page" : undefined}><Folder />Whole desk folder</a>
           <div className="sfoot wide">
-            <button type="button" className="sw" aria-pressed={eng} onClick={() => setEng(!eng)}><i />Engineer view</button>
+            <button type="button" className="sw" aria-pressed={eng} onClick={toggleEng}><i />Engineer view</button>
             <p>Brennock Fabrication is fictional. Every invoice here is synthetic. <a className="lnk" href="#/about">About this project</a> · <button type="button" className="lnk" onClick={startTour}>Take the tour</button></p>
           </div>
         </aside>
@@ -235,8 +246,8 @@ export function App() {
                     <span className="b"><span>{r.invoice_number || `added by ${r.added_by}`}</span>
                       <span className={`rec ${r.status === "needs_approval" ? r.recommendation : r.status}`}>
                         {r.status === "needs_approval" ? SUGGESTS[r.recommendation || ""] || "Needs you" : STATUS_LABEL[r.status]}</span></span>
-                    {r.status !== "queued" && r.status !== "running" && r.vendor && (
-                      <span className={`p ${r.exceptions.length ? "" : "ok"}`}><i />
+                    {(r.status === "failed" || (r.status !== "queued" && r.status !== "running" && r.vendor)) && (
+                      <span className={`p ${r.exceptions.length || r.status === "failed" ? "" : "ok"}`}><i />
                         {r.status === "failed" ? "Stopped, needs a retry" : r.exceptions.length ? r.exceptions.map(shortProblem).join(" · ") : "Nothing to fix"}
                         {r.due_date && !["posted", "rejected"].includes(r.status) && <span className={`dd ${dueText(r.due_date).startsWith("overdue") ? "late" : ""}`}>{dueText(r.due_date)}</span>}</span>)}
                   </a>))}
