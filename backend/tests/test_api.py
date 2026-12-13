@@ -170,3 +170,11 @@ def test_desk_refuses_scripts_and_paths_outside(env):
     assert c.put("/desk/files/_tools/match.py", json={"text": "x", "author": "k"}).status_code == 403
     assert c.get("/desk/files/../.env").status_code == 404
     assert c.get("/desk/files/stages/04_code/output/.gitkeep").status_code == 404
+
+
+def test_the_live_desk_gets_script_fixes_from_the_repo(tmp_path):
+    desk = tmp_path / "desk"
+    create_app(tmp_path / "runs", stub_client, "stub", desk, tmp_path / "hist")
+    (desk / "_tools/post_bill.py").write_text("# an old copy\n")
+    create_app(tmp_path / "runs", stub_client, "stub", desk, tmp_path / "hist")  # the next start
+    assert (desk / "_tools/post_bill.py").read_text() == (ROOT / "desk/_tools/post_bill.py").read_text()

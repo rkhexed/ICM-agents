@@ -3,12 +3,9 @@ import json
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 from apdesk import qbo
 from apdesk.core import chart_names, load_records
 
-load_dotenv(qbo.ROOT / ".env")
 USAGE = "usage: qbo.py vendor <name> | bill create <bill.json> | bill find <doc number> | seed"
 
 

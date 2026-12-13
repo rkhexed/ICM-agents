@@ -12,14 +12,18 @@ import time
 from pathlib import Path
 
 import httpx
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")  # whoever calls it (the CLI, 06_post, the A/B) gets the keys; set variables win
 STORE = ROOT / ".qbo_tokens.json"
 MAP = ROOT / ".qbo_map.json"  # our account codes and vendor ids -> this QBO company's ids (written by seed)
 TOKEN_URL = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer"
 HOSTS = {"sandbox": "https://sandbox-quickbooks.api.intuit.com", "production": "https://quickbooks.api.intuit.com"}
 MINOR_VERSION = "75"  # ponytail: pinned; check Intuit's minor-version page if a call is refused for its version
-TYPES = {"1": "Fixed Asset", "5": "Cost of Goods Sold"}  # by the account code's first digit; the rest are Expense
+# Account type and subtype by the code's first digit; QuickBooks refuses a fixed asset without a subtype.
+TYPES = {"1": ("Fixed Asset", "MachineryAndEquipment"), "5": ("Cost of Goods Sold", "SuppliesMaterialsCogs")}
+EXPENSE = ("Expense", "SuppliesMaterials")
 TAX_ACCOUNT = "6990 Sales Tax on Purchases"  # bills carry tax as a line; the chart of accounts AP codes to omits it
 
 
@@ -82,8 +86,9 @@ class QBO:
         accounts = {}
         for code, name in {**chart, TAX_ACCOUNT.split()[0]: TAX_ACCOUNT.split(" ", 1)[1]}.items():
             full = f"{code} {name}"
+            kind, sub = TYPES.get(code[0], EXPENSE)
             a = self.find("Account", "Name", full) or self.create(
-                "Account", {"Name": full, "AccountType": TYPES.get(code[0], "Expense")})
+                "Account", {"Name": full, "AccountType": kind, "AccountSubType": sub})
             accounts[code] = a["Id"]
         ids = {}
         for v in vendors:

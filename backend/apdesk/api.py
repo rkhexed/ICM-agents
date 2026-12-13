@@ -102,6 +102,13 @@ def create_app(runs_root: Path = ROOT / "runs/live", make_client=default_client,
     if not desk.exists():
         shutil.copytree(DESK, desk, ignore=shutil.ignore_patterns("__pycache__"))
     hist = {"desk": desk, "git_dir": git_dir}
+    # Scripts can't be edited from the app, so the repo's are always current: bring fixes into the live copy.
+    stale = [f"_tools/{p.name}" for p in (DESK / "_tools").glob("*.py")
+             if not (desk / "_tools" / p.name).exists() or (desk / "_tools" / p.name).read_bytes() != p.read_bytes()]
+    for rel in stale:
+        shutil.copy2(DESK / rel, desk / rel)
+    if stale:
+        desk_history.commit(stale, "setup", "Update scripts from the repo", **hist)
     runs_root.mkdir(parents=True, exist_ok=True)
     git_lock = threading.Lock()  # the desk history is one git repo; one writer at a time
     jobs: queue.Queue[str] = queue.Queue()
