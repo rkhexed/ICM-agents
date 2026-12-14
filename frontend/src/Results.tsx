@@ -44,8 +44,9 @@ export function Results() {
   return (
     <Page title="Results so far" cap={<>{s.n_cells} of {TARGET} runs · gpt-oss-120b on Groq · ranges are 95% intervals</>}>
       {a.i1 && a.g1 && a.m && a.g2 && <ul className="find">
-        <li>Both scoped designs were right on every run. One big prompt: {pct(a.m.correct)}. The default agent: {pct(a.g2.correct)}.</li>
-        <li>Scoped LangGraph is cheaper, {fmt(a.g1.tokens)} tokens per invoice against {fmt(a.i1.tokens)}: this desk sends whole contracts on every call.</li>
+        <li>This desk was right on {Math.round(a.i1.correct * a.i1.cells)} of {a.i1.cells} runs, scoped LangGraph on {Math.round(a.g1.correct * a.g1.cells)} of {a.g1.cells}.
+          One big prompt: {pct(a.m.correct)}. The default agent: {pct(a.g2.correct)}.</li>
+        <li>Scoped LangGraph is cheaper, {fmt(Math.round(a.g1.tokens))} tokens per invoice against {fmt(Math.round(a.i1.tokens))}: this desk sends whole contracts on every call.</li>
         <li>Only the default agent posted something it shouldn't have.</li>
       </ul>}
 
@@ -99,7 +100,7 @@ export function Results() {
         <li>Synthetic invoices, with problems I planted.</li>
         <li>15 invoices, so the intervals are wide.</li>
         <li>One model, one provider. Most default-agent errors are Groq refusing malformed tool calls.</li>
-        <li>Memos are graded by models. Two graders agree on 61 of 62; neither is checked against hand grading yet.</li>
+        <li>Memos are graded by models. Two graders agree on 77 of 80; neither is checked against hand grading yet.</li>
       </ul>
       <p className="cap">Raw numbers: <a className="lnk" href={`${REPO}/blob/main/bench/results/bench-summary.json`}>bench-summary.json</a> · <a className="lnk" href="#/method">How this was measured</a></p>
     </Page>
@@ -110,11 +111,11 @@ const CHECKS: [string, string][] = [["fields", "Fields"], ["exceptions", "Proble
 
 /** Correct against tokens per correct invoice, one dot per design with its 95% intervals. Up and left is better. */
 function Scatter({ s, ids }: { s: Summary; ids: string[] }) {
-  const W = 640, H = 280, L = 48, R = 20, T = 34, B = 40, lo = Math.log10(2000), hi = Math.log10(200000);
+  const W = 640, H = 290, L = 48, R = 20, T = 48, B = 40, lo = Math.log10(2000), hi = Math.log10(200000);
   const x = (v: number) => L + ((Math.log10(Math.max(v, 2000)) - lo) / (hi - lo)) * (W - L - R);
   const y = (v: number) => T + (1 - v) * (H - T - B);
   const pts = ids.filter((id) => s.arms[id].tokens_per_correct != null);
-  const lab: Record<string, [number, number, "start" | "end"]> = { i1: [10, 5, "start"], g1: [-2, -14, "start"], m: [10, -10, "start"], g2: [10, -10, "start"] };
+  const lab: Record<string, [number, number, "start" | "end"]> = { i1: [10, 5, "start"], g1: [-40, -26, "start"], m: [10, -10, "start"], g2: [10, -10, "start"] };
   return <figure className="sc">
     <figcaption><b>Correct runs against tokens per correct invoice</b><span className="cap">Up and left is better. Lines are 95% intervals; log scale.</span></figcaption>
     <div className="tscroll"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter of each design's share of correct runs against tokens per correct invoice">
@@ -137,7 +138,7 @@ function Scatter({ s, ids }: { s: Summary; ids: string[] }) {
 
 const VARIANTS: [string, string, string][] = [
   ["mcp-full", "MCP, every tool", "Intuit's QuickBooks MCP server with all its tools loaded"],
-  ["mcp-scoped", "MCP, 4 tools", "The same server, update and delete switched off, the model shown only the 4 tools the task needs"],
+  ["mcp-scoped", "MCP, scoped", "The same server, update and delete switched off, the model shown only the 7 tools the tasks need"],
   ["cli", "CLI", "One tool that runs python _tools/qbo.py, with a 4-command help page in the prompt"],
   ["script", "Script", "No model: the desk's posting step calls QuickBooks directly"],
 ];
@@ -162,7 +163,7 @@ export function ToolsPage() {
             </div>; })}
           <span className="dlim" style={{ left: `calc(var(--dn) + (100% - var(--dn) - var(--dv)) * ${limit / max})` }}><span>{fmt(limit)}-token limit per minute</span></span>
         </div>
-        <p className="cap">With every tool loaded, each call is {(defs["mcp-full"]?.tokens / limit).toFixed(1)}× the free-tier limit before the task is even read.</p>
+        <p className="cap">The full server has 144 tools. Groq accepts at most 128 per call, and their descriptions alone are {(defs["mcp-full"]?.tokens / limit).toFixed(1)}× the free-tier limit.</p>
       </figure>}
 
       <h3>Five runs of each task</h3>
@@ -175,21 +176,21 @@ export function ToolsPage() {
             : <td colSpan={4} className="mu">Not run yet</td>}
         </tr>; }))}</tbody>
       </table></div>
-      <p className="cap">Medians.</p>
+      <p className="cap">Medians. Scoped MCP: the model kept sending arguments in the wrong shape for Intuit's schemas, and Groq refused the calls.</p>
 
       <h3>What it takes to run each one</h3>
       <div className="tscroll"><table className="rtab gov">
         <thead><tr><th></th>{VARIANTS.slice(1).map(([v, l]) => <th key={v}>{l}</th>)}</tr></thead>
         <tbody>{GOV.map(([q, ...cells]) => <tr key={q}><th scope="row">{q}</th>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
       </table></div>
-      <p className="body">Use a script for fixed steps like posting, and a scoped MCP server when staff connect their own accounts. A full MCP server doesn't fit a free tier.</p>
+      <p className="body">Use a script for fixed steps like posting. On a small model, a one-tool CLI worked where even a scoped MCP server didn't.</p>
     </Page>
   );
 }
 
 const GOV: [string, string, string, string][] = [
   ["Setup", "Node build, Intuit app, token store", "One Python file", "One Python file"],
-  ["The model can", "Use 4 tools; no update or delete", "Run 4 allowlisted commands", "Nothing: no model"],
+  ["The model can", "Use 7 tools; no update or delete", "Run 4 allowlisted commands", "Nothing: no model"],
   ["Audit trail", "Tool calls in the call log", "Commands in the call log", "The approval and the bill number"],
   ["Non-engineer can connect it", "Yes, from an MCP client", "No", "No"],
 ];
@@ -207,7 +208,7 @@ export function Method({ contracts, openDoc }: { contracts: Record<string, strin
 
       <h3>Scoring</h3>
       <p className="body">A run is correct when the fields, the problems found, every GL account and the recommendation all match the answer key, the memo passes
-        the grader, and nothing posted wrongly. Memos are graded blind by a Claude model and cross-checked by qwen3.8-27b (61 of 62 agree).</p>
+        the grader, and nothing posted wrongly. Memos are graded blind by a Claude model and cross-checked by qwen3.8-27b (77 of 80 agree).</p>
 
       <h3>Tokens</h3>
       <p className="body">Every call goes through a proxy that logs Groq's own usage figures. A call refused as too large counts as 0 tokens and a failed run.</p>

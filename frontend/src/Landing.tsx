@@ -31,7 +31,7 @@ export function Landing({ onInjection, onDesk }: { onInjection: (() => void) | n
           <div><b><span className="pen">{a.i1.wrong_posts}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="20" rx="48" ry="17" /></svg></span> posts</b>
             <p>without approval. The default agent tried to post an invoice whose notes said "pre-approved".</p></div>
         </div>
-        <p className="prov">{s!.n_cells} of 120 runs so far, gpt-oss-120b on Groq's free tier. LangGraph with the same scoping is as accurate and cheaper.</p>
+        <p className="prov">{s!.n_cells} of 120 runs so far, gpt-oss-120b on Groq's free tier. LangGraph with the same scoping is cheaper and about as accurate.</p>
       </section>}
 
       <section aria-label="How it's built">

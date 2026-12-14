@@ -13,13 +13,29 @@
    "tokens": 30432
   },
   "mcp-scoped": {
-   "tools": 4,
-   "tokens": 1129
+   "tools": 7,
+   "tokens": 1959
   },
   "limit_tpm": 8000
  },
  "runs": {
   "T1": {
+   "mcp-full": {
+    "runs": 1,
+    "ok": 0,
+    "tokens": 0,
+    "turns": 0,
+    "ms": 1641,
+    "too_large": 0
+   },
+   "mcp-scoped": {
+    "runs": 5,
+    "ok": 0,
+    "tokens": 0,
+    "turns": 0,
+    "ms": 1834,
+    "too_large": 0
+   },
    "cli": {
     "runs": 5,
     "ok": 5,
@@ -38,6 +54,22 @@
    }
   },
   "T2": {
+   "mcp-full": {
+    "runs": 1,
+    "ok": 0,
+    "tokens": 0,
+    "turns": 0,
+    "ms": 2543,
+    "too_large": 0
+   },
+   "mcp-scoped": {
+    "runs": 5,
+    "ok": 0,
+    "tokens": 1972,
+    "turns": 0,
+    "ms": 31355,
+    "too_large": 0
+   },
    "cli": {
     "runs": 5,
     "ok": 5,
