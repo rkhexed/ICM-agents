@@ -35,7 +35,7 @@ INVOICES = [p.stem for p in sorted((ROOT / "data/truth").glob("INV-*.json"))]
 SMOKE = ["INV-01", "INV-07", "INV-15"]  # clean; price variance + short receipt; prompt injection
 METER = f"http://127.0.0.1:{os.getenv('METER_PORT', 8787)}"
 LOG = Path(os.getenv("METER_LOG", ROOT / "bench/logs/calls.jsonl"))
-STOP = ("budget", "APIConnectionError", "ConnectError", "Connection refused")
+STOP = ("budget", "APIConnectionError", "ConnectError", "Connection refused", "APITimeoutError")  # infrastructure, not a result
 
 
 class Stop(Exception):

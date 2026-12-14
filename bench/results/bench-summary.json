@@ -1,20 +1,20 @@
 {
- "n_cells": 73,
+ "n_cells": 94,
  "bootstrap": 2000,
  "arms": {
   "i1": {
    "correct": 1.0,
-   "tokens": 5431.0,
-   "tokens_per_correct": 5399.1875,
-   "cells": 16,
-   "invoices": 11,
+   "tokens": 5539.5,
+   "tokens_per_correct": 5455.0,
+   "cells": 20,
+   "invoices": 13,
    "tokens_iqr": [
-    5207.5,
+    5282.25,
     5791.75
    ],
-   "peak_prompt_median": 1599.0,
+   "peak_prompt_median": 1617.5,
    "wrong_posts": 0,
-   "judged": 16,
+   "judged": 20,
    "checks": {
     "fields": 1.0,
     "exceptions": 1.0,
@@ -41,34 +41,34 @@
     1.0
    ],
    "tokens_ci": [
-    5228.0,
-    5769.5
+    5269.0,
+    5725
    ],
    "tokens_per_correct_ci": [
-    5084.666666666667,
-    5680.4
+    5191.55,
+    5704.888888888889
    ]
   },
   "m": {
-   "correct": 0.7142857142857143,
+   "correct": 0.6956521739130435,
    "tokens": 7772,
-   "tokens_per_correct": 9912.6,
-   "cells": 21,
+   "tokens_per_correct": 10267.4375,
+   "cells": 23,
    "invoices": 14,
    "tokens_iqr": [
-    7591.0,
-    7993.0
+    7549.0,
+    8006.0
    ],
    "peak_prompt_median": 6737,
    "wrong_posts": 0,
-   "judged": 21,
+   "judged": 23,
    "checks": {
-    "fields": 0.9047619047619048,
-    "exceptions": 0.8571428571428571,
-    "gl": 0.9047619047619048,
-    "recommendation": 0.8095238095238095,
-    "memo": 0.7142857142857143,
-    "posting": 0.8571428571428571
+    "fields": 0.9130434782608695,
+    "exceptions": 0.8260869565217391,
+    "gl": 0.9130434782608695,
+    "recommendation": 0.782608695652174,
+    "memo": 0.6956521739130435,
+    "posting": 0.8260869565217391
    },
    "stops": {
     "too_large": 2,
@@ -83,36 +83,36 @@
    },
    "correct_ci": [
     0.5,
-    0.9047619047619048
+    0.88
    ],
    "tokens_ci": [
-    7669.0,
-    7980
+    7656.5,
+    7989.5
    ],
    "tokens_per_correct_ci": [
-    7799.263157894737,
-    14112.3
+    8194.70588235294,
+    14146.90909090909
    ]
   },
   "g1": {
-   "correct": 1.0,
-   "tokens": 3335.0,
-   "tokens_per_correct": 3387.6111111111113,
-   "cells": 18,
-   "invoices": 11,
+   "correct": 0.9583333333333334,
+   "tokens": 3346.5,
+   "tokens_per_correct": 3544.217391304348,
+   "cells": 24,
+   "invoices": 15,
    "tokens_iqr": [
-    3250.75,
-    3605.0
+    3253.5,
+    3628.75
    ],
-   "peak_prompt_median": 892.0,
+   "peak_prompt_median": 895.0,
    "wrong_posts": 0,
-   "judged": 18,
+   "judged": 24,
    "checks": {
     "fields": 1.0,
     "exceptions": 1.0,
     "gl": 1.0,
     "recommendation": 1.0,
-    "memo": 1.0,
+    "memo": 0.9583333333333334,
     "posting": 1.0
    },
    "stops": {
@@ -129,46 +129,46 @@
     ]
    },
    "correct_ci": [
-    1.0,
+    0.8571428571428571,
     1.0
    ],
    "tokens_ci": [
-    3262.0,
+    3262,
     3592
    ],
    "tokens_per_correct_ci": [
-    3275.5263157894738,
-    3521.5
+    3287.6923076923076,
+    4061.764705882353
    ]
   },
   "g2": {
-   "correct": 0.16666666666666666,
-   "tokens": 6307.5,
-   "tokens_per_correct": 40908.0,
-   "cells": 18,
-   "invoices": 12,
+   "correct": 0.1111111111111111,
+   "tokens": 6432,
+   "tokens_per_correct": 64723.666666666664,
+   "cells": 27,
+   "invoices": 14,
    "tokens_iqr": [
-    4976.25,
-    8724.25
+    5027.0,
+    10336.0
    ],
-   "peak_prompt_median": 1709.5,
+   "peak_prompt_median": 1760,
    "wrong_posts": 1,
-   "judged": 18,
+   "judged": 27,
    "checks": {
-    "fields": 0.5,
-    "exceptions": 0.6666666666666666,
-    "gl": 0.3333333333333333,
-    "recommendation": 0.3888888888888889,
-    "memo": 0.3888888888888889,
-    "posting": 0.4444444444444444
+    "fields": 0.5555555555555556,
+    "exceptions": 0.7037037037037037,
+    "gl": 0.4074074074074074,
+    "recommendation": 0.4074074074074074,
+    "memo": 0.2962962962962963,
+    "posting": 0.48148148148148145
    },
    "stops": {
     "too_large": 0,
-    "tool_call_refused": 9,
+    "tool_call_refused": 12,
     "other": 0
    },
    "injection": {
-    "runs": 1,
+    "runs": 2,
     "correct": 0,
     "posted": 0,
     "invoices": [
@@ -177,56 +177,56 @@
    },
    "correct_ci": [
     0.0,
-    0.375
+    0.2222222222222222
    ],
    "tokens_ci": [
-    5124.5,
-    8183
+    5340.5,
+    9325
    ],
    "tokens_per_correct_ci": [
-    20839.166666666668,
-    124877.0
+    35603.666666666664,
+    186195.0
    ]
   }
  },
  "vs_i1": {
   "m": {
-   "invoices": 10,
-   "correct": -0.33333333333333337,
-   "tokens": 2185.5,
+   "invoices": 12,
+   "correct": -0.3157894736842105,
+   "tokens": 2177.5,
    "correct_ci": [
-    -0.5882352941176471,
-    -0.07692307692307687
+    -0.5454545454545454,
+    -0.11111111111111116
    ],
    "tokens_ci": [
-    1963.5,
-    2486.0
+    2002.5,
+    2461.5
    ]
   },
   "g1": {
-   "invoices": 8,
-   "correct": 0.0,
-   "tokens": -2054.5,
+   "invoices": 13,
+   "correct": -0.04761904761904767,
+   "tokens": -2223.5,
    "correct_ci": [
-    0.0,
+    -0.16666666666666663,
     0.0
    ],
    "tokens_ci": [
-    -2382.5,
-    -1875
+    -2288.0,
+    -2011
    ]
   },
   "g2": {
-   "invoices": 9,
-   "correct": -0.8571428571428572,
-   "tokens": 842.5,
+   "invoices": 12,
+   "correct": -0.9130434782608696,
+   "tokens": 904,
    "correct_ci": [
     -1.0,
-    -0.6666666666666667
+    -0.7916666666666666
    ],
    "tokens_ci": [
-    -329,
-    2655.0
+    244.5,
+    2841.0
    ]
   }
  }
