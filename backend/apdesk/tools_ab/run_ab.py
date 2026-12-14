@@ -44,7 +44,7 @@ MCP_STORE = ROOT / ".qbo_mcp.env"  # the MCP server's own token store (gitignore
 OUT = ROOT / "runs/tools_ab"
 WORK = OUT / "work"  # a desk copy the CLI runs in: _tools, _shared and the bill draft
 VARIANTS = ("mcp-full", "mcp-scoped", "cli", "script")
-SCOPED = {"search_vendors", "get_vendor", "search_accounts", "get_account", "create_bill", "search_bills", "get_bill"}
+SCOPED = {"search_vendors", "get-vendor", "search_accounts", "get_account", "create-bill", "search_bills", "get-bill"}  # the server's own names
 MAX_TURNS = 8
 VENDOR = "Ferrowick Industrial Supply"
 SYSTEM = ("You do QuickBooks Online tasks for Brennock Fabrication's accounts-payable desk. Use the tools. "
@@ -142,6 +142,8 @@ async def _mcp_session(variant: str, env: dict, fn):
                 if not (cursor := page.next_cursor):
                     break
             if variant == "mcp-scoped":
+                if missing := SCOPED - {t.name for t in tools}:  # a renamed tool would silently leave the task impossible
+                    raise ValueError(f"scoped tools not on the server: {sorted(missing)}")
                 tools = [t for t in tools if t.name in SCOPED]
 
             async def call(name, args):
@@ -191,6 +193,8 @@ def run_one(task: str, variant: str, rep: int, model: str) -> dict:
                 return await agent(prompt, system, tools, call, meter_client(arm, task, rep), model)
             reply, out["turns"] = asyncio.run(with_tools(variant, go))
     except Exception as e:  # too_large, budget, a refused call: the result, not a crash
+        while isinstance(e, BaseExceptionGroup):  # the MCP session wraps errors in task groups
+            e = e.exceptions[0]
         reply, out["status"] = None, f"error: {type(e).__name__}: {str(e)[:200]}"
     out["ms"] = int((time.time() - t0) * 1000)
     out["ok"], out["check"] = verify(task, q, reply, doc, bill)
